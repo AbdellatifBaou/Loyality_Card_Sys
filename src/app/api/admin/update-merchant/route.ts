@@ -118,6 +118,12 @@ export async function POST(req: Request) {
 
       // 1. Update Google Wallet Classes
       try {
+        await updateLoyaltyClass(`marketif_loyalty_${currentMerchant.slug}_${lang}_v2`, fullMerchantData);
+      } catch (_) {}
+      try {
+        await updateLoyaltyClass(`marketif_loyalty_${currentMerchant.slug}_${otherLang}_v2`, fullMerchantData);
+      } catch (_) {}
+      try {
         await updateLoyaltyClass(`marketif_loyalty_${currentMerchant.slug}_${lang}`, fullMerchantData);
       } catch (walletErr) {
         console.error('Failed to sync to Google Wallet class (lang):', walletErr);

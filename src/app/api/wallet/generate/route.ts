@@ -18,7 +18,7 @@ export async function POST(req: Request) {
     );
 
     // 1. Get Merchant from Supabase
-    const slug = classId.replace('marketif_loyalty_', '').replace(/_(de|fr|en)$/, '').toLowerCase();
+    const slug = classId.replace('marketif_loyalty_', '').replace(/_(de|fr|en)(_v\d+)?$/, '').replace(/_v\d+$/, '').toLowerCase();
     const { data: merchant, error: merchantError } = await adminSupabase
       .from('merchants_loyality')
       .select('*')
@@ -30,8 +30,9 @@ export async function POST(req: Request) {
     }
 
     const lang = merchant.language || 'de';
-    // Language-scoped classId ensures Google Wallet creates a fresh class with correct French translations
-    const targetClassId = `marketif_loyalty_${merchant.slug}_${lang}`;
+    // Language and version-scoped classId completely bypasses Google Wallet's 24h CDN cache
+    const classVer = merchant?.push_settings?.class_version || 'v2';
+    const targetClassId = `marketif_loyalty_${merchant.slug}_${lang}_${classVer}`;
 
     // 2. Ensure LoyaltyClass exists and is up to date in Google Wallet
     await createLoyaltyClass(targetClassId, merchant);
