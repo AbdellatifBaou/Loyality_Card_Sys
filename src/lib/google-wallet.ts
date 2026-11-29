@@ -185,9 +185,9 @@ export function getLogoRevision(merchant: any): string {
   if (!merchant || !merchant.logo_url) return 'default';
   try {
     const hash = crypto.createHash('md5').update(merchant.logo_url).digest('hex').substring(0, 10);
-    return `v2_${hash}_${merchant.logo_url.length}`;
+    return `v3_${hash}_${merchant.logo_url.length}`;
   } catch {
-    return `v2_${merchant.logo_url.length || 0}`;
+    return `v3_${merchant.logo_url.length || 0}`;
   }
 }
 

@@ -31,7 +31,7 @@ export async function POST(req: Request) {
 
     const lang = merchant.language || 'de';
     // Language and version-scoped classId completely bypasses Google Wallet's 24h CDN cache
-    const classVer = merchant?.push_settings?.class_version || 'v2';
+    const classVer = merchant?.push_settings?.class_version || 'v3';
     const targetClassId = `marketif_loyalty_${merchant.slug}_${lang}_${classVer}`;
 
     // 2. Ensure LoyaltyClass exists and is up to date in Google Wallet

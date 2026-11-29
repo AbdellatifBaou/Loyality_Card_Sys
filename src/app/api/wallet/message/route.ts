@@ -18,6 +18,8 @@ export async function POST(req: Request) {
     try {
       const classId = `marketif_loyalty_${cleanSlug}`;
       await sendClassMessage(classId, header, body);
+      await sendClassMessage(`${classId}_de_v3`, header, body).catch(() => {});
+      await sendClassMessage(`${classId}_fr_v3`, header, body).catch(() => {});
       await sendClassMessage(`${classId}_de_v2`, header, body).catch(() => {});
       await sendClassMessage(`${classId}_fr_v2`, header, body).catch(() => {});
       await sendClassMessage(`${classId}_de`, header, body).catch(() => {});

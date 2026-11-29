@@ -60,12 +60,32 @@ export async function serveMerchantLogo(slug: string | null) {
             }
           } catch {}
 
-          const pngBytes = await image
+          // Safe size inside circle: 360px ensures the entire logo and text comfortably sit inside Google Wallet's 256px radius circle
+          const innerSize = 360;
+          const inner = await sharp(inputBuffer)
             .resize({
-              width: 512,
-              height: 512,
-              fit: 'contain',
-              background
+              width: innerSize,
+              height: innerSize,
+              fit: 'inside',
+            })
+            .toBuffer();
+
+          const innerMeta = await sharp(inner).metadata();
+          const innerWidth = innerMeta.width || innerSize;
+          const innerHeight = innerMeta.height || innerSize;
+
+          const padLeft = Math.floor((512 - innerWidth) / 2);
+          const padRight = 512 - innerWidth - padLeft;
+          const padTop = Math.floor((512 - innerHeight) / 2);
+          const padBottom = 512 - innerHeight - padTop;
+
+          const pngBytes = await sharp(inner)
+            .extend({
+              top: padTop,
+              bottom: padBottom,
+              left: padLeft,
+              right: padRight,
+              background: background,
             })
             .png({ quality: 95, compressionLevel: 8 })
             .toBuffer();
