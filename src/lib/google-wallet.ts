@@ -185,9 +185,9 @@ export function getLogoRevision(merchant: any): string {
   if (!merchant || !merchant.logo_url) return 'default';
   try {
     const hash = crypto.createHash('md5').update(merchant.logo_url).digest('hex').substring(0, 10);
-    return `${hash}_${merchant.logo_url.length}`;
+    return `v2_${hash}_${merchant.logo_url.length}`;
   } catch {
-    return `${merchant.logo_url.length || 0}`;
+    return `v2_${merchant.logo_url.length || 0}`;
   }
 }
 
@@ -208,7 +208,6 @@ export async function updateLoyaltyClass(classId: string, merchant: any) {
   const programLogoObj = {
     sourceUri: {
       uri: logoUri,
-      description: `${merchant.name} Logo`,
     },
     contentDescription: {
       defaultValue: {
@@ -229,7 +228,6 @@ export async function updateLoyaltyClass(classId: string, merchant: any) {
     sharedFields.heroImage = {
       sourceUri: {
         uri: `${appUrl}/api/images/card/0?v=${IMAGE_VERSION}&rev=${merchant?.push_settings?.hero_image?.length || 0}&merchant=${merchant.slug}`,
-        description: `${merchant.name} Card`,
       },
       contentDescription: {
         defaultValue: {
@@ -302,7 +300,6 @@ export async function createLoyaltyClass(classId: string, merchant: any) {
     programLogo: {
       sourceUri: {
         uri: logoUri,
-        description: `${merchant.name} Logo`,
       },
       contentDescription: {
         defaultValue: {
@@ -317,7 +314,6 @@ export async function createLoyaltyClass(classId: string, merchant: any) {
           heroImage: {
             sourceUri: {
               uri: `${appUrl}/api/images/card/0?v=${IMAGE_VERSION}&rev=${merchant?.push_settings?.hero_image?.length || 0}&merchant=${merchant.slug}`,
-              description: `${merchant.name} Card`,
             },
             contentDescription: {
               defaultValue: {

@@ -42,8 +42,31 @@ export async function serveMerchantLogo(slug: string | null) {
         }
 
         if (inputBuffer && inputBuffer.length > 0) {
-          const pngBytes = await sharp(inputBuffer)
-            .resize({ width: 512, height: 512, fit: 'inside', withoutEnlargement: false })
+          const image = sharp(inputBuffer);
+          const meta = await image.metadata();
+
+          // Detect background color from corner pixel so non-square logos seamlessly fill 512x512
+          let background: { r: number; g: number; b: number; alpha: number } = { r: 0, g: 0, b: 0, alpha: 0 };
+          try {
+            const corner = await image.clone().extract({ left: 0, top: 0, width: 1, height: 1 }).raw().toBuffer();
+            if (meta.channels && meta.channels >= 3) {
+              const isOpaque = !meta.hasAlpha || (meta.channels === 4 && corner[3] > 240);
+              background = {
+                r: corner[0],
+                g: corner[1],
+                b: corner[2],
+                alpha: isOpaque ? 1 : 0
+              };
+            }
+          } catch {}
+
+          const pngBytes = await image
+            .resize({
+              width: 512,
+              height: 512,
+              fit: 'contain',
+              background
+            })
             .png({ quality: 95, compressionLevel: 8 })
             .toBuffer();
 
