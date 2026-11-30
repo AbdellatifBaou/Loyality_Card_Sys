@@ -27,6 +27,8 @@ export async function POST(req: Request) {
       stampSymbol, 
       stampLogoUrl,
       useMainLogoAsStamp,
+      walletLogoUrl,
+      useWalletLogoAsStamp,
       logoUrl: logoBase64, 
       language, 
       stampGoal, 
@@ -67,7 +69,9 @@ export async function POST(req: Request) {
     }
 
     // Insert Merchant
-    const finalStampLogo = useMainLogoAsStamp ? finalLogoUrl : (stampLogoUrl || null);
+    const finalWalletLogo = walletLogoUrl || null;
+    const isUsingWalletLogoForStamp = useWalletLogoAsStamp !== undefined ? !!useWalletLogoAsStamp : !!useMainLogoAsStamp;
+    const finalStampLogo = isUsingWalletLogoForStamp ? (finalWalletLogo || finalLogoUrl) : (stampLogoUrl || null);
 
     const insertPayload: any = {
       name: name,
@@ -90,8 +94,10 @@ export async function POST(req: Request) {
         contact_phone: contactPhone || null,
         contact_email: contactEmail || null,
         setup_price: setupPrice !== undefined && setupPrice !== null && setupPrice !== '' ? parseFloat(setupPrice) : 299,
+        wallet_logo_url: finalWalletLogo,
         stamp_logo_url: finalStampLogo,
-        use_main_logo_as_stamp: !!useMainLogoAsStamp,
+        use_wallet_logo_as_stamp: isUsingWalletLogoForStamp,
+        use_main_logo_as_stamp: isUsingWalletLogoForStamp,
       },
       contact_name: contactName || null,
       contact_phone: contactPhone || null,

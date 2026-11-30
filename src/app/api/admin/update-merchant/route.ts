@@ -22,6 +22,8 @@ export async function POST(req: Request) {
       stampSymbol,
       stampLogoUrl,
       useMainLogoAsStamp,
+      walletLogoUrl,
+      useWalletLogoAsStamp,
       language,
       address,
       contactName,
@@ -59,8 +61,12 @@ export async function POST(req: Request) {
       ? parseFloat(setupPrice)
       : 0;
 
-    const finalStampLogo = useMainLogoAsStamp !== undefined
-      ? (useMainLogoAsStamp ? (logoUrl || currentMerchant?.logo_url) : (stampLogoUrl || null))
+    const finalWalletLogo = walletLogoUrl !== undefined ? (walletLogoUrl || null) : (currentPush.wallet_logo_url || null);
+    const isUsingWalletLogoForStamp = useWalletLogoAsStamp !== undefined
+      ? !!useWalletLogoAsStamp
+      : (useMainLogoAsStamp !== undefined ? !!useMainLogoAsStamp : (currentPush.use_wallet_logo_as_stamp ?? currentPush.use_main_logo_as_stamp ?? false));
+    const finalStampLogo = isUsingWalletLogoForStamp
+      ? (finalWalletLogo || logoUrl || currentMerchant?.logo_url)
       : (stampLogoUrl !== undefined ? stampLogoUrl : currentPush.stamp_logo_url);
 
     const updatedPush = {
@@ -71,8 +77,10 @@ export async function POST(req: Request) {
       contact_email: contactEmail !== undefined ? contactEmail : (currentPush.contact_email || null),
       setup_price: parsedSetupPrice,
       custom_price: parsedCustomPrice,
+      wallet_logo_url: finalWalletLogo,
       stamp_logo_url: finalStampLogo !== undefined ? finalStampLogo : (currentPush.stamp_logo_url || null),
-      use_main_logo_as_stamp: useMainLogoAsStamp !== undefined ? !!useMainLogoAsStamp : (currentPush.use_main_logo_as_stamp || false),
+      use_wallet_logo_as_stamp: isUsingWalletLogoForStamp,
+      use_main_logo_as_stamp: isUsingWalletLogoForStamp,
     };
 
     const updatePayload: any = {

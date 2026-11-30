@@ -38,7 +38,11 @@ export async function GET(
       if (data?.stamp_symbol) stampSymbol = data.stamp_symbol;
       if (data?.stamp_goal) stampGoal = Number(data.stamp_goal) || 9;
       heroImage = data?.push_settings?.hero_image || null;
-      stampLogo = data?.push_settings?.stamp_logo_url || (data as any)?.stamp_logo_url || (data?.push_settings?.use_main_logo_as_stamp ? data?.logo_url : null) || null;
+      const useWalletLogo = data?.push_settings?.use_wallet_logo_as_stamp ?? data?.push_settings?.use_main_logo_as_stamp;
+      const walletIcon = data?.push_settings?.wallet_logo_url;
+      const mainLogo = data?.logo_url;
+      const customStamp = data?.push_settings?.stamp_logo_url || (data as any)?.stamp_logo_url;
+      stampLogo = useWalletLogo ? (walletIcon || mainLogo) : (customStamp || null);
     }
 
     const validPoints = isNaN(points) ? 0 : Math.max(0, Math.min(stampGoal, points));

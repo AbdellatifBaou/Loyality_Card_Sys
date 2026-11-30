@@ -188,12 +188,13 @@ export const walletClient = {
 
 // Generates revision string based on the merchant's logo_url content
 export function getLogoRevision(merchant: any): string {
-  if (!merchant || !merchant.logo_url) return 'default';
+  const targetLogo = merchant?.push_settings?.wallet_logo_url || merchant?.logo_url;
+  if (!merchant || !targetLogo) return 'default';
   try {
-    const hash = crypto.createHash('md5').update(merchant.logo_url).digest('hex').substring(0, 10);
-    return `v3_${hash}_${merchant.logo_url.length}`;
+    const hash = crypto.createHash('md5').update(targetLogo).digest('hex').substring(0, 10);
+    return `v3_${hash}_${targetLogo.length}`;
   } catch {
-    return `v3_${merchant.logo_url.length || 0}`;
+    return `v3_${targetLogo.length || 0}`;
   }
 }
 

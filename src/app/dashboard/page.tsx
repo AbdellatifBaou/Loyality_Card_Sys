@@ -90,7 +90,8 @@ export default function DashboardPage() {
   const [newMerchantSymbol, setNewMerchantSymbol] = useState('☕️');
   const [newMerchantStampType, setNewMerchantStampType] = useState<'emoji' | 'logo'>('emoji');
   const [newMerchantStampLogo, setNewMerchantStampLogo] = useState('');
-  const [newMerchantUseMainLogo, setNewMerchantUseMainLogo] = useState(false);
+  const [newMerchantWalletLogo, setNewMerchantWalletLogo] = useState('');
+  const [newMerchantUseWalletLogo, setNewMerchantUseWalletLogo] = useState(true);
   const [newMerchantLanguage, setNewMerchantLanguage] = useState('de');
   const [newMerchantStampGoal, setNewMerchantStampGoal] = useState<number>(9);
   const [newMerchantRewardText, setNewMerchantRewardText] = useState('');
@@ -112,10 +113,11 @@ export default function DashboardPage() {
   const [editMerchantName, setEditMerchantName] = useState('');
   const [editMerchantColor, setEditMerchantColor] = useState('');
   const [editMerchantLogo, setEditMerchantLogo] = useState('');
+  const [editMerchantWalletLogo, setEditMerchantWalletLogo] = useState('');
   const [editMerchantStampSymbol, setEditMerchantStampSymbol] = useState('☕️');
   const [editMerchantStampType, setEditMerchantStampType] = useState<'emoji' | 'logo'>('emoji');
   const [editMerchantStampLogo, setEditMerchantStampLogo] = useState('');
-  const [editMerchantUseMainLogo, setEditMerchantUseMainLogo] = useState(false);
+  const [editMerchantUseWalletLogo, setEditMerchantUseWalletLogo] = useState(true);
   const [editMerchantRewardText, setEditMerchantRewardText] = useState('');
   const [editMerchantStampGoal, setEditMerchantStampGoal] = useState<number>(9);
   const [editMerchantLanguage, setEditMerchantLanguage] = useState('de');
@@ -133,12 +135,15 @@ export default function DashboardPage() {
       setEditMerchantName(editMerchant.name || '');
       setEditMerchantColor(editMerchant.primary_color || '#D4AF37');
       setEditMerchantLogo(editMerchant.logo_url || '');
+      setEditMerchantWalletLogo(editMerchant.push_settings?.wallet_logo_url || editMerchant.wallet_logo_url || '');
       setEditMerchantStampSymbol(editMerchant.stamp_symbol || '☕️');
       const customStampLogo = editMerchant.push_settings?.stamp_logo_url || editMerchant.stamp_logo_url || '';
-      const useMainLogo = !!editMerchant.push_settings?.use_main_logo_as_stamp;
-      setEditMerchantUseMainLogo(useMainLogo);
+      const useWalletLogo = editMerchant.push_settings?.use_wallet_logo_as_stamp !== undefined
+        ? !!editMerchant.push_settings?.use_wallet_logo_as_stamp
+        : (editMerchant.push_settings?.use_main_logo_as_stamp !== undefined ? !!editMerchant.push_settings?.use_main_logo_as_stamp : true);
+      setEditMerchantUseWalletLogo(useWalletLogo);
       setEditMerchantStampLogo(customStampLogo);
-      setEditMerchantStampType(useMainLogo || customStampLogo ? 'logo' : 'emoji');
+      setEditMerchantStampType(useWalletLogo || customStampLogo ? 'logo' : 'emoji');
       setEditMerchantRewardText(editMerchant.reward_text || '');
       setEditMerchantStampGoal(editMerchant.stamp_goal || 9);
       setEditMerchantLanguage(editMerchant.language || 'de');
@@ -197,9 +202,10 @@ export default function DashboardPage() {
           name: editMerchantName,
           primaryColor: editMerchantColor,
           logoUrl: editMerchantLogo,
+          walletLogoUrl: editMerchantWalletLogo,
           stampSymbol: editMerchantStampSymbol,
-          stampLogoUrl: editMerchantStampType === 'logo' && !editMerchantUseMainLogo ? editMerchantStampLogo : null,
-          useMainLogoAsStamp: editMerchantStampType === 'logo' && editMerchantUseMainLogo,
+          stampLogoUrl: editMerchantStampType === 'logo' && !editMerchantUseWalletLogo ? editMerchantStampLogo : null,
+          useWalletLogoAsStamp: editMerchantStampType === 'logo' && editMerchantUseWalletLogo,
           rewardText: editMerchantRewardText,
           stampGoal: editMerchantStampGoal,
           language: editMerchantLanguage,
@@ -247,8 +253,9 @@ export default function DashboardPage() {
                 ...m.push_settings,
                 custom_price: savedCustomPrice,
                 setup_price: savedSetupPrice,
-                stamp_logo_url: editMerchantStampType === 'logo' && !editMerchantUseMainLogo ? editMerchantStampLogo : null,
-                use_main_logo_as_stamp: editMerchantStampType === 'logo' && editMerchantUseMainLogo,
+                wallet_logo_url: editMerchantWalletLogo,
+                stamp_logo_url: editMerchantStampType === 'logo' && !editMerchantUseWalletLogo ? editMerchantStampLogo : null,
+                use_wallet_logo_as_stamp: editMerchantStampType === 'logo' && editMerchantUseWalletLogo,
               }
             };
           }
@@ -704,9 +711,10 @@ export default function DashboardPage() {
           name: newMerchantName, 
           primaryColor: newMerchantColor, 
           logoUrl: newMerchantLogo, 
+          walletLogoUrl: newMerchantWalletLogo,
           stampSymbol: newMerchantSymbol, 
-          stampLogoUrl: newMerchantStampType === 'logo' && !newMerchantUseMainLogo ? newMerchantStampLogo : null,
-          useMainLogoAsStamp: newMerchantStampType === 'logo' && newMerchantUseMainLogo,
+          stampLogoUrl: newMerchantStampType === 'logo' && !newMerchantUseWalletLogo ? newMerchantStampLogo : null,
+          useWalletLogoAsStamp: newMerchantStampType === 'logo' && newMerchantUseWalletLogo,
           language: newMerchantLanguage, 
           packageType: newMerchantPackage, 
           customPrice: newMerchantPackage === 'custom' ? parseFloat(newMerchantPrice) : null, 
@@ -2768,9 +2776,14 @@ export default function DashboardPage() {
                 />
               </div>
 
-              {/* Logo File Upload with Preview */}
+              {/* Haupt-Logo (Beitrittsseite / Web) */}
               <div>
-                <label className="block text-white/60 text-xs uppercase tracking-widest mb-2 font-bold">{t.logoUpload || 'Logo hochladen'}</label>
+                <label className="block text-white/60 text-xs uppercase tracking-widest mb-1 font-bold">
+                  {t.merchantLogo || 'Haupt-Logo (Beitrittsseite / Web)'}
+                </label>
+                <p className="text-[11px] text-white/40 mb-2">
+                  Vollständiges Logo mit Markenname & Text für die Treue-Beitrittsseite.
+                </p>
                 <input 
                   type="file"
                   accept="image/*"
@@ -2821,9 +2834,9 @@ export default function DashboardPage() {
                       <div>
                         <p className="text-xs text-green-400 font-bold flex items-center gap-1.5">
                           <span className="w-2 h-2 rounded-full bg-green-400"></span>
-                          Logo aktiv & optimiert
+                          Haupt-Logo aktiv
                         </p>
-                        <p className="text-[10px] text-white/40">PNG Format (500px)</p>
+                        <p className="text-[10px] text-white/40">Beitrittsseite (/join/...)</p>
                       </div>
                     </div>
                     <button
@@ -2834,6 +2847,84 @@ export default function DashboardPage() {
                       Entfernen
                     </button>
                   </div>
+                )}
+              </div>
+
+              {/* Wallet-Icon (Google & Apple Wallet) */}
+              <div>
+                <label className="block text-white/60 text-xs uppercase tracking-widest mb-1 font-bold">
+                  Wallet-Icon (Google & Apple Wallet)
+                </label>
+                <p className="text-[11px] text-white/40 mb-2">
+                  Symbol/Icon ohne Text für die runde Kartenanzeige in Google & Apple Wallet (z.B. nur der Würfel).
+                </p>
+                <input 
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) {
+                      const reader = new FileReader();
+                      reader.onload = (event) => {
+                        const img = new Image();
+                        img.onload = () => {
+                          const canvas = document.createElement('canvas');
+                          let width = img.width;
+                          let height = img.height;
+                          const maxSize = 500;
+                          
+                          if (width > height) {
+                            if (width > maxSize) {
+                              height *= maxSize / width;
+                              width = maxSize;
+                            }
+                          } else {
+                            if (height > maxSize) {
+                              width *= maxSize / height;
+                              height = maxSize;
+                            }
+                          }
+                          
+                          canvas.width = width;
+                          canvas.height = height;
+                          const ctx = canvas.getContext('2d');
+                          if (ctx) {
+                            ctx.drawImage(img, 0, 0, width, height);
+                            const dataUrl = canvas.toDataURL('image/png');
+                            setEditMerchantWalletLogo(dataUrl);
+                          }
+                        };
+                        img.src = event.target?.result as string;
+                      };
+                      reader.readAsDataURL(file);
+                    }
+                  }}
+                  className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#D4AF37] transition-colors"
+                />
+                {editMerchantWalletLogo ? (
+                  <div className="mt-3 flex items-center justify-between p-3 bg-white/5 border border-white/10 rounded-xl">
+                    <div className="flex items-center gap-3">
+                      <img src={editMerchantWalletLogo} alt="Wallet Icon" className="w-12 h-12 object-contain rounded-full bg-black/60 p-1 border border-white/10 shadow" />
+                      <div>
+                        <p className="text-xs text-green-400 font-bold flex items-center gap-1.5">
+                          <span className="w-2 h-2 rounded-full bg-green-400"></span>
+                          Wallet-Icon aktiv
+                        </p>
+                        <p className="text-[10px] text-white/40">Rundes Wallet-Badge & Stempel</p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setEditMerchantWalletLogo('')}
+                      className="px-3 py-1.5 bg-red-500/10 hover:bg-red-500/20 text-red-400 text-xs font-bold rounded-lg border border-red-500/20 transition-all"
+                    >
+                      Entfernen
+                    </button>
+                  </div>
+                ) : (
+                  <p className="text-[10px] text-white/30 mt-1.5 italic">
+                    Wenn leer, wird das Haupt-Logo verwendet.
+                  </p>
                 )}
               </div>
 
@@ -2966,21 +3057,21 @@ export default function DashboardPage() {
                   </div>
                 ) : (
                   <div className="space-y-3 pt-1">
-                    {/* Checkbox: Use main logo */}
+                    {/* Checkbox: Use wallet logo */}
                     <label className="flex items-center gap-2.5 cursor-pointer bg-white/5 p-2.5 rounded-xl border border-white/5 hover:bg-white/[0.08] transition-colors">
                       <input
                         type="checkbox"
-                        checked={editMerchantUseMainLogo}
-                        onChange={(e) => setEditMerchantUseMainLogo(e.target.checked)}
+                        checked={editMerchantUseWalletLogo}
+                        onChange={(e) => setEditMerchantUseWalletLogo(e.target.checked)}
                         className="w-4 h-4 rounded text-[#D4AF37] focus:ring-[#D4AF37] bg-black/50 border-white/20"
                       />
                       <span className="text-xs text-white/90 font-medium">
-                        Haupt-Logo des Händlers als Stempel verwenden
+                        Wallet-Icon des Händlers als Stempel verwenden
                       </span>
                     </label>
 
                     {/* Or upload custom stamp icon */}
-                    {!editMerchantUseMainLogo && (
+                    {!editMerchantUseWalletLogo && (
                       <div>
                         <label className="block text-[11px] text-white/50 mb-1.5">
                           Eigenes Stempel-Icon hochladen (PNG transparent empfohlen):
@@ -3060,9 +3151,9 @@ export default function DashboardPage() {
                           border: '2px solid rgba(212,175,55,0.3)',
                         }}
                       >
-                        {(editMerchantStampType === 'logo' && (editMerchantUseMainLogo ? editMerchantLogo : editMerchantStampLogo)) ? (
+                        {(editMerchantStampType === 'logo' && (editMerchantUseWalletLogo ? (editMerchantWalletLogo || editMerchantLogo) : editMerchantStampLogo)) ? (
                           <img 
-                            src={editMerchantUseMainLogo ? editMerchantLogo : editMerchantStampLogo} 
+                            src={editMerchantUseWalletLogo ? (editMerchantWalletLogo || editMerchantLogo) : editMerchantStampLogo} 
                             alt="Stamp uncollected" 
                             className="w-7 h-7 object-contain opacity-25 grayscale"
                           />
@@ -3083,9 +3174,9 @@ export default function DashboardPage() {
                           boxShadow: `0 0 12px rgba(212,175,55,0.5)`,
                         }}
                       >
-                        {(editMerchantStampType === 'logo' && (editMerchantUseMainLogo ? editMerchantLogo : editMerchantStampLogo)) ? (
+                        {(editMerchantStampType === 'logo' && (editMerchantUseWalletLogo ? (editMerchantWalletLogo || editMerchantLogo) : editMerchantStampLogo)) ? (
                           <img 
-                            src={editMerchantUseMainLogo ? editMerchantLogo : editMerchantStampLogo} 
+                            src={editMerchantUseWalletLogo ? (editMerchantWalletLogo || editMerchantLogo) : editMerchantStampLogo} 
                             alt="Stamp collected" 
                             className="w-7 h-7 object-contain drop-shadow"
                           />
@@ -3168,10 +3259,11 @@ export default function DashboardPage() {
                     setCreatedMerchantResult(null);
                     setNewMerchantName('');
                     setNewMerchantLogo('');
+                    setNewMerchantWalletLogo('');
                     setNewMerchantSymbol('☕️');
                     setNewMerchantStampType('emoji');
                     setNewMerchantStampLogo('');
-                    setNewMerchantUseMainLogo(false);
+                    setNewMerchantUseWalletLogo(true);
                     setNewMerchantContactName('');
                     setNewMerchantContactPhone('');
                     setNewMerchantContactEmail('');
@@ -3258,8 +3350,14 @@ export default function DashboardPage() {
                   </div>
                 </div>
 
+                {/* Haupt-Logo (Beitrittsseite / Web) */}
                 <div>
-                  <label className="block text-xs font-medium text-white/50 mb-2">{t.logoUpload}</label>
+                  <label className="block text-xs font-medium text-white/70 mb-1">
+                    {t.merchantLogo || 'Haupt-Logo (Beitrittsseite / Web)'}
+                  </label>
+                  <p className="text-[11px] text-white/40 mb-2">
+                    Vollständiges Logo mit Text für die Treue-Beitrittsseite (/join/...).
+                  </p>
                   <input 
                     type="file"
                     accept="image/*"
@@ -3292,7 +3390,6 @@ export default function DashboardPage() {
                             const ctx = canvas.getContext('2d');
                             if (ctx) {
                               ctx.drawImage(img, 0, 0, width, height);
-                              // compress as png (Satori doesn't support webp)
                               const dataUrl = canvas.toDataURL('image/png');
                               setNewMerchantLogo(dataUrl);
                             }
@@ -3307,10 +3404,75 @@ export default function DashboardPage() {
                   {newMerchantLogo && (
                     <div className="mt-2 text-green-400 text-xs flex items-center">
                       <span className="w-2 h-2 rounded-full bg-green-400 mr-2"></span>
-                      Bild erfolgreich geladen & optimiert
+                      Haupt-Logo erfolgreich geladen & optimiert
                     </div>
                   )}
-                  <p className="text-[10px] text-white/30 mt-1">{t.logoUploadSub}</p>
+                </div>
+
+                {/* Wallet-Icon (Google & Apple Wallet) */}
+                <div>
+                  <label className="block text-xs font-medium text-white/70 mb-1">
+                    Wallet-Icon (Google & Apple Wallet)
+                  </label>
+                  <p className="text-[11px] text-white/40 mb-2">
+                    Symbol/Icon ohne Text für die runde Kartenanzeige in Google & Apple Wallet (z.B. nur der Würfel).
+                  </p>
+                  <input 
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) {
+                        const reader = new FileReader();
+                        reader.onload = (event) => {
+                          const img = new Image();
+                          img.onload = () => {
+                            const canvas = document.createElement('canvas');
+                            let width = img.width;
+                            let height = img.height;
+                            const maxSize = 500;
+                            
+                            if (width > height) {
+                              if (width > maxSize) {
+                                height *= maxSize / width;
+                                width = maxSize;
+                              }
+                            } else {
+                              if (height > maxSize) {
+                                width *= maxSize / height;
+                                height = maxSize;
+                              }
+                            }
+                            
+                            canvas.width = width;
+                            canvas.height = height;
+                            const ctx = canvas.getContext('2d');
+                            if (ctx) {
+                              ctx.drawImage(img, 0, 0, width, height);
+                              const dataUrl = canvas.toDataURL('image/png');
+                              setNewMerchantWalletLogo(dataUrl);
+                            }
+                          };
+                          img.src = event.target?.result as string;
+                        };
+                        reader.readAsDataURL(file);
+                      }
+                    }}
+                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#D4AF37]"
+                  />
+                  {newMerchantWalletLogo ? (
+                    <div className="mt-2 flex items-center gap-3 bg-black/40 p-2.5 rounded-xl border border-white/5">
+                      <img src={newMerchantWalletLogo} alt="Wallet Icon Preview" className="w-10 h-10 rounded-full object-contain bg-black/50 p-1 border border-white/10 shadow" />
+                      <div className="text-green-400 text-xs flex items-center">
+                        <span className="w-2 h-2 rounded-full bg-green-400 mr-2"></span>
+                        Wallet-Icon aktiv
+                      </div>
+                    </div>
+                  ) : (
+                    <p className="text-[10px] text-white/30 mt-1 italic">
+                      Wenn leer, wird das Haupt-Logo verwendet.
+                    </p>
+                  )}
                 </div>
 
                 {/* Stempel-Design */}
@@ -3380,21 +3542,21 @@ export default function DashboardPage() {
                     </div>
                   ) : (
                     <div className="space-y-3 pt-1">
-                      {/* Checkbox: Use main logo */}
+                      {/* Checkbox: Use wallet logo */}
                       <label className="flex items-center gap-2.5 cursor-pointer bg-white/5 p-2.5 rounded-xl border border-white/5 hover:bg-white/[0.08] transition-colors">
                         <input
                           type="checkbox"
-                          checked={newMerchantUseMainLogo}
-                          onChange={(e) => setNewMerchantUseMainLogo(e.target.checked)}
+                          checked={newMerchantUseWalletLogo}
+                          onChange={(e) => setNewMerchantUseWalletLogo(e.target.checked)}
                           className="w-4 h-4 rounded text-[#D4AF37] focus:ring-[#D4AF37] bg-black/50 border-white/20"
                         />
                         <span className="text-xs text-white/90 font-medium">
-                          Haupt-Logo des Händlers als Stempel verwenden
+                          Wallet-Icon des Händlers als Stempel verwenden
                         </span>
                       </label>
 
                       {/* Or upload custom stamp icon */}
-                      {!newMerchantUseMainLogo && (
+                      {!newMerchantUseWalletLogo && (
                         <div>
                           <label className="block text-[11px] text-white/50 mb-1.5">
                             Eigenes Stempel-Icon hochladen (PNG transparent empfohlen):
@@ -3474,9 +3636,9 @@ export default function DashboardPage() {
                             border: '2px solid rgba(212,175,55,0.3)',
                           }}
                         >
-                          {(newMerchantStampType === 'logo' && (newMerchantUseMainLogo ? newMerchantLogo : newMerchantStampLogo)) ? (
+                          {(newMerchantStampType === 'logo' && (newMerchantUseWalletLogo ? (newMerchantWalletLogo || newMerchantLogo) : newMerchantStampLogo)) ? (
                             <img 
-                              src={newMerchantUseMainLogo ? newMerchantLogo : newMerchantStampLogo} 
+                              src={newMerchantUseWalletLogo ? (newMerchantWalletLogo || newMerchantLogo) : newMerchantStampLogo} 
                               alt="Stamp uncollected" 
                               className="w-7 h-7 object-contain opacity-25 grayscale"
                             />
@@ -3497,9 +3659,9 @@ export default function DashboardPage() {
                             boxShadow: `0 0 12px rgba(212,175,55,0.5)`,
                           }}
                         >
-                          {(newMerchantStampType === 'logo' && (newMerchantUseMainLogo ? newMerchantLogo : newMerchantStampLogo)) ? (
+                          {(newMerchantStampType === 'logo' && (newMerchantUseWalletLogo ? (newMerchantWalletLogo || newMerchantLogo) : newMerchantStampLogo)) ? (
                             <img 
-                              src={newMerchantUseMainLogo ? newMerchantLogo : newMerchantStampLogo} 
+                              src={newMerchantUseWalletLogo ? (newMerchantWalletLogo || newMerchantLogo) : newMerchantStampLogo} 
                               alt="Stamp collected" 
                               className="w-7 h-7 object-contain drop-shadow"
                             />

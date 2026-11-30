@@ -21,20 +21,22 @@ export async function serveMerchantLogo(slug: string | null) {
       );
       const { data } = await supabase
         .from('merchants_loyality')
-        .select('logo_url')
+        .select('logo_url, push_settings')
         .eq('slug', slug.toLowerCase())
         .maybeSingle();
 
-      if (data && data.logo_url) {
+      const activeLogo = data?.push_settings?.wallet_logo_url || data?.logo_url;
+
+      if (activeLogo) {
         let inputBuffer: Buffer | null = null;
-        if (data.logo_url.startsWith('data:image/')) {
-          const parts = data.logo_url.split(',');
+        if (activeLogo.startsWith('data:image/')) {
+          const parts = activeLogo.split(',');
           const base64Data = parts[1] || '';
           if (base64Data) {
             inputBuffer = Buffer.from(base64Data, 'base64');
           }
-        } else if (data.logo_url.startsWith('http://') || data.logo_url.startsWith('https://')) {
-          const res = await fetch(data.logo_url, { cache: 'no-store' });
+        } else if (activeLogo.startsWith('http://') || activeLogo.startsWith('https://')) {
+          const res = await fetch(activeLogo, { cache: 'no-store' });
           if (res.ok) {
             const arr = await res.arrayBuffer();
             inputBuffer = Buffer.from(arr);

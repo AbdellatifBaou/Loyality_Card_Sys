@@ -771,9 +771,10 @@ export async function generatePkPass(merchant: MerchantData, customer: CustomerD
   const defaultLogo = fs.existsSync(defaultLogoPath) ? fs.readFileSync(defaultLogoPath) : null;
 
   // 1. Try to load merchant custom logo
+  const walletLogoBuffer = await loadBuffer(merchant.push_settings?.wallet_logo_url);
   const merchantLogoBuffer = await loadBuffer(merchant.logo_url);
-  const logoSource = merchantLogoBuffer || defaultLogo;
-  const iconSource = merchantLogoBuffer || defaultIcon || logoSource;
+  const logoSource = merchantLogoBuffer || walletLogoBuffer || defaultLogo;
+  const iconSource = walletLogoBuffer || merchantLogoBuffer || defaultIcon || logoSource;
 
   const buffersMap: Record<string, Buffer> = {
     'pass.json': passJsonBuffer
@@ -807,7 +808,11 @@ export async function generatePkPass(merchant: MerchantData, customer: CustomerD
   const stampSymbol = merchant.stamp_symbol || '✨';
   const rewardText = merchant.reward_text || (merchant.language === 'fr' ? '1 Récompense Gratuite' : '1 Gratis Belohnung');
   const heroImageUrl = merchant.push_settings?.hero_image || null;
-  const stampLogoUrl = merchant.push_settings?.stamp_logo_url || (merchant as any).stamp_logo_url || (merchant.push_settings?.use_main_logo_as_stamp ? merchant.logo_url : null) || null;
+  const useWalletLogo = merchant.push_settings?.use_wallet_logo_as_stamp ?? merchant.push_settings?.use_main_logo_as_stamp;
+  const walletIcon = merchant.push_settings?.wallet_logo_url;
+  const mainLogo = merchant.logo_url;
+  const customStamp = merchant.push_settings?.stamp_logo_url || (merchant as any).stamp_logo_url;
+  const stampLogoUrl = useWalletLogo ? (walletIcon || mainLogo) : (customStamp || null);
 
   const strip3x = await generateStripBuffer(
     currentPoints,
