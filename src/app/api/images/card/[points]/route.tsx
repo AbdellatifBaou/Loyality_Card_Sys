@@ -18,6 +18,7 @@ export async function GET(
     let stampSymbol = '✨';
     let stampGoal = 9;
     let heroImage: string | null = null;
+    let stampLogo: string | null = null;
 
     if (merchantSlug) {
       // Use service role key to avoid RLS / Anon key edge case issues
@@ -29,7 +30,7 @@ export async function GET(
       const cleanSlug = decodeURIComponent(merchantSlug).toLowerCase();
       const { data } = await adminSupabase
         .from('merchants_loyality')
-        .select('primary_color, stamp_symbol, stamp_goal, push_settings')
+        .select('primary_color, stamp_symbol, stamp_goal, push_settings, logo_url')
         .ilike('slug', cleanSlug)
         .maybeSingle();
 
@@ -37,6 +38,7 @@ export async function GET(
       if (data?.stamp_symbol) stampSymbol = data.stamp_symbol;
       if (data?.stamp_goal) stampGoal = Number(data.stamp_goal) || 9;
       heroImage = data?.push_settings?.hero_image || null;
+      stampLogo = data?.push_settings?.stamp_logo_url || (data as any)?.stamp_logo_url || (data?.push_settings?.use_main_logo_as_stamp ? data?.logo_url : null) || null;
     }
 
     const validPoints = isNaN(points) ? 0 : Math.max(0, Math.min(stampGoal, points));
@@ -84,7 +86,20 @@ export async function GET(
               : `inset 0 3px 8px rgba(0,0,0,0.5)`,
           }}
         >
-          {stamped ? (
+          {stampLogo ? (
+            <img
+              src={stampLogo}
+              style={{
+                width: `${Math.round(SIZE * 0.65)}px`,
+                height: `${Math.round(SIZE * 0.65)}px`,
+                objectFit: 'contain',
+                opacity: stamped ? 1 : 0.25,
+                filter: stamped
+                  ? `drop-shadow(0 0 10px rgba(${rgb}, 0.85)) drop-shadow(0 0 4px rgba(255, 255, 255, 0.6))`
+                  : 'grayscale(100%)',
+              }}
+            />
+          ) : stamped ? (
             <span style={{ fontSize: numRows > 2 ? '60px' : '72px', lineHeight: 1 }}>{stampSymbol}</span>
           ) : (
             <span style={{ fontSize: numRows > 2 ? '42px' : '50px', lineHeight: 1, opacity: 0.2 }}>

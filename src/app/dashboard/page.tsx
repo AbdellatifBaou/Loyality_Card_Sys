@@ -88,6 +88,9 @@ export default function DashboardPage() {
   const [newMerchantSetupPrice, setNewMerchantSetupPrice] = useState('299');
   const [newMerchantLogo, setNewMerchantLogo] = useState('');
   const [newMerchantSymbol, setNewMerchantSymbol] = useState('☕️');
+  const [newMerchantStampType, setNewMerchantStampType] = useState<'emoji' | 'logo'>('emoji');
+  const [newMerchantStampLogo, setNewMerchantStampLogo] = useState('');
+  const [newMerchantUseMainLogo, setNewMerchantUseMainLogo] = useState(false);
   const [newMerchantLanguage, setNewMerchantLanguage] = useState('de');
   const [newMerchantStampGoal, setNewMerchantStampGoal] = useState<number>(9);
   const [newMerchantRewardText, setNewMerchantRewardText] = useState('');
@@ -109,6 +112,10 @@ export default function DashboardPage() {
   const [editMerchantName, setEditMerchantName] = useState('');
   const [editMerchantColor, setEditMerchantColor] = useState('');
   const [editMerchantLogo, setEditMerchantLogo] = useState('');
+  const [editMerchantStampSymbol, setEditMerchantStampSymbol] = useState('☕️');
+  const [editMerchantStampType, setEditMerchantStampType] = useState<'emoji' | 'logo'>('emoji');
+  const [editMerchantStampLogo, setEditMerchantStampLogo] = useState('');
+  const [editMerchantUseMainLogo, setEditMerchantUseMainLogo] = useState(false);
   const [editMerchantRewardText, setEditMerchantRewardText] = useState('');
   const [editMerchantStampGoal, setEditMerchantStampGoal] = useState<number>(9);
   const [editMerchantLanguage, setEditMerchantLanguage] = useState('de');
@@ -126,6 +133,12 @@ export default function DashboardPage() {
       setEditMerchantName(editMerchant.name || '');
       setEditMerchantColor(editMerchant.primary_color || '#D4AF37');
       setEditMerchantLogo(editMerchant.logo_url || '');
+      setEditMerchantStampSymbol(editMerchant.stamp_symbol || '☕️');
+      const customStampLogo = editMerchant.push_settings?.stamp_logo_url || editMerchant.stamp_logo_url || '';
+      const useMainLogo = !!editMerchant.push_settings?.use_main_logo_as_stamp;
+      setEditMerchantUseMainLogo(useMainLogo);
+      setEditMerchantStampLogo(customStampLogo);
+      setEditMerchantStampType(useMainLogo || customStampLogo ? 'logo' : 'emoji');
       setEditMerchantRewardText(editMerchant.reward_text || '');
       setEditMerchantStampGoal(editMerchant.stamp_goal || 9);
       setEditMerchantLanguage(editMerchant.language || 'de');
@@ -184,6 +197,9 @@ export default function DashboardPage() {
           name: editMerchantName,
           primaryColor: editMerchantColor,
           logoUrl: editMerchantLogo,
+          stampSymbol: editMerchantStampSymbol,
+          stampLogoUrl: editMerchantStampType === 'logo' && !editMerchantUseMainLogo ? editMerchantStampLogo : null,
+          useMainLogoAsStamp: editMerchantStampType === 'logo' && editMerchantUseMainLogo,
           rewardText: editMerchantRewardText,
           stampGoal: editMerchantStampGoal,
           language: editMerchantLanguage,
@@ -226,10 +242,13 @@ export default function DashboardPage() {
               package_type: editMerchantPackage,
               custom_price: savedCustomPrice,
               setup_price: savedSetupPrice,
+              stamp_symbol: editMerchantStampSymbol,
               push_settings: {
                 ...m.push_settings,
                 custom_price: savedCustomPrice,
                 setup_price: savedSetupPrice,
+                stamp_logo_url: editMerchantStampType === 'logo' && !editMerchantUseMainLogo ? editMerchantStampLogo : null,
+                use_main_logo_as_stamp: editMerchantStampType === 'logo' && editMerchantUseMainLogo,
               }
             };
           }
@@ -686,6 +705,8 @@ export default function DashboardPage() {
           primaryColor: newMerchantColor, 
           logoUrl: newMerchantLogo, 
           stampSymbol: newMerchantSymbol, 
+          stampLogoUrl: newMerchantStampType === 'logo' && !newMerchantUseMainLogo ? newMerchantStampLogo : null,
+          useMainLogoAsStamp: newMerchantStampType === 'logo' && newMerchantUseMainLogo,
           language: newMerchantLanguage, 
           packageType: newMerchantPackage, 
           customPrice: newMerchantPackage === 'custom' ? parseFloat(newMerchantPrice) : null, 
@@ -2878,6 +2899,206 @@ export default function DashboardPage() {
                 </select>
               </div>
 
+              {/* Stempel-Design */}
+              <div className="bg-white/[0.02] border border-white/10 rounded-2xl p-4 space-y-3">
+                <label className="block text-white/60 text-xs uppercase tracking-widest font-bold">
+                  Stempel-Design
+                </label>
+                
+                {/* Mode Selector */}
+                <div className="grid grid-cols-2 gap-2 p-1 bg-black/40 rounded-xl border border-white/5">
+                  <button
+                    type="button"
+                    onClick={() => setEditMerchantStampType('emoji')}
+                    className={`py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
+                      editMerchantStampType === 'emoji' 
+                        ? 'bg-[#D4AF37] text-black shadow' 
+                        : 'text-white/60 hover:text-white'
+                    }`}
+                  >
+                    <span>✨</span> Emoji
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setEditMerchantStampType('logo')}
+                    className={`py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
+                      editMerchantStampType === 'logo' 
+                        ? 'bg-[#D4AF37] text-black shadow' 
+                        : 'text-white/60 hover:text-white'
+                    }`}
+                  >
+                    <span>🖼️</span> Eigenes Logo / Icon
+                  </button>
+                </div>
+
+                {editMerchantStampType === 'emoji' ? (
+                  <div className="space-y-2 pt-1">
+                    <select
+                      value={!['☕️','🥐','🍔','🍕','✂️','💅','💆‍♀️','🍺','🍹','🛍️','⭐'].includes(editMerchantStampSymbol) ? 'custom' : editMerchantStampSymbol}
+                      onChange={(e) => {
+                        if (e.target.value === 'custom') setEditMerchantStampSymbol('✨');
+                        else setEditMerchantStampSymbol(e.target.value);
+                      }}
+                      className="w-full bg-[#111111] border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#D4AF37] text-sm"
+                    >
+                      <option value="☕️">☕️ Kaffeetasse (Café)</option>
+                      <option value="🥐">🥐 Croissant (Bäckerei)</option>
+                      <option value="🍔">🍔 Burger (Restaurant/Imbiss)</option>
+                      <option value="🍕">🍕 Pizza (Pizzeria)</option>
+                      <option value="✂️">✂️ Schere (Friseur/Barbershop)</option>
+                      <option value="💅">💅 Nagellack (Nagelstudio)</option>
+                      <option value="💆‍♀️">💆‍♀️ Massage (Spa/Kosmetik)</option>
+                      <option value="🍺">🍺 Bier (Bar/Pub)</option>
+                      <option value="🍹">🍹 Cocktail (Bar)</option>
+                      <option value="🛍️">🛍️ Einkaufstasche (Einzelhandel)</option>
+                      <option value="⭐">⭐ Stern (Allgemein)</option>
+                      <option value="custom">✍️ Eigenes Emoji eingeben...</option>
+                    </select>
+                    {(!['☕️','🥐','🍔','🍕','✂️','💅','💆‍♀️','🍺','🍹','🛍️','⭐'].includes(editMerchantStampSymbol)) && (
+                      <input
+                        type="text"
+                        placeholder="Füge dein Emoji ein..."
+                        value={editMerchantStampSymbol}
+                        onChange={(e) => setEditMerchantStampSymbol(e.target.value)}
+                        className="w-full bg-[#1A1A1A] border border-[#D4AF37]/50 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-[#D4AF37] text-sm"
+                      />
+                    )}
+                  </div>
+                ) : (
+                  <div className="space-y-3 pt-1">
+                    {/* Checkbox: Use main logo */}
+                    <label className="flex items-center gap-2.5 cursor-pointer bg-white/5 p-2.5 rounded-xl border border-white/5 hover:bg-white/[0.08] transition-colors">
+                      <input
+                        type="checkbox"
+                        checked={editMerchantUseMainLogo}
+                        onChange={(e) => setEditMerchantUseMainLogo(e.target.checked)}
+                        className="w-4 h-4 rounded text-[#D4AF37] focus:ring-[#D4AF37] bg-black/50 border-white/20"
+                      />
+                      <span className="text-xs text-white/90 font-medium">
+                        Haupt-Logo des Händlers als Stempel verwenden
+                      </span>
+                    </label>
+
+                    {/* Or upload custom stamp icon */}
+                    {!editMerchantUseMainLogo && (
+                      <div>
+                        <label className="block text-[11px] text-white/50 mb-1.5">
+                          Eigenes Stempel-Icon hochladen (PNG transparent empfohlen):
+                        </label>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            if (file) {
+                              const reader = new FileReader();
+                              reader.onload = (event) => {
+                                const img = new Image();
+                                img.onload = () => {
+                                  const canvas = document.createElement('canvas');
+                                  let width = img.width;
+                                  let height = img.height;
+                                  const maxSize = 300;
+                                  if (width > height) {
+                                    if (width > maxSize) {
+                                      height *= maxSize / width;
+                                      width = maxSize;
+                                    }
+                                  } else {
+                                    if (height > maxSize) {
+                                      width *= maxSize / height;
+                                      height = maxSize;
+                                    }
+                                  }
+                                  canvas.width = width;
+                                  canvas.height = height;
+                                  const ctx = canvas.getContext('2d');
+                                  if (ctx) {
+                                    ctx.drawImage(img, 0, 0, width, height);
+                                    setEditMerchantStampLogo(canvas.toDataURL('image/png'));
+                                  }
+                                };
+                                img.src = event.target?.result as string;
+                              };
+                              reader.readAsDataURL(file);
+                            }
+                          }}
+                          className="w-full text-xs text-white/70 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-white/10 file:text-white hover:file:bg-white/20 cursor-pointer"
+                        />
+                        {editMerchantStampLogo && (
+                          <div className="mt-2 flex items-center justify-between bg-black/40 p-2 rounded-xl border border-white/5">
+                            <span className="text-[11px] text-green-400 flex items-center gap-1.5">
+                              <span className="w-1.5 h-1.5 rounded-full bg-green-400"></span>
+                              Eigenes Icon aktiv
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => setEditMerchantStampLogo('')}
+                              className="text-[10px] text-red-400 hover:text-red-300"
+                            >
+                              Löschen
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Live Preview */}
+                <div className="pt-2 border-t border-white/5">
+                  <span className="text-[10px] uppercase tracking-wider text-white/40 block mb-2 font-bold text-center">
+                    Live-Vorschau der Stempel
+                  </span>
+                  <div className="flex items-center justify-center gap-8 bg-black/40 rounded-xl p-3 border border-white/5">
+                    {/* Ungestempelt */}
+                    <div className="flex flex-col items-center gap-1.5">
+                      <div 
+                        className="w-11 h-11 rounded-full flex items-center justify-center relative overflow-hidden"
+                        style={{
+                          background: 'rgba(212,175,55,0.07)',
+                          border: '2px solid rgba(212,175,55,0.3)',
+                        }}
+                      >
+                        {(editMerchantStampType === 'logo' && (editMerchantUseMainLogo ? editMerchantLogo : editMerchantStampLogo)) ? (
+                          <img 
+                            src={editMerchantUseMainLogo ? editMerchantLogo : editMerchantStampLogo} 
+                            alt="Stamp uncollected" 
+                            className="w-7 h-7 object-contain opacity-25 grayscale"
+                          />
+                        ) : (
+                          <span className="text-lg opacity-20">{editMerchantStampSymbol}</span>
+                        )}
+                      </div>
+                      <span className="text-[9px] text-white/40 font-medium">Ungestempelt</span>
+                    </div>
+
+                    {/* Gestempelt */}
+                    <div className="flex flex-col items-center gap-1.5">
+                      <div 
+                        className="w-11 h-11 rounded-full flex items-center justify-center relative overflow-hidden shadow-md"
+                        style={{
+                          background: `radial-gradient(circle at 35% 28%, ${editMerchantColor || '#D4AF37'}, ${editMerchantColor || '#D4AF37'}, #5C3D08)`,
+                          border: `2px solid ${editMerchantColor || '#D4AF37'}`,
+                          boxShadow: `0 0 12px rgba(212,175,55,0.5)`,
+                        }}
+                      >
+                        {(editMerchantStampType === 'logo' && (editMerchantUseMainLogo ? editMerchantLogo : editMerchantStampLogo)) ? (
+                          <img 
+                            src={editMerchantUseMainLogo ? editMerchantLogo : editMerchantStampLogo} 
+                            alt="Stamp collected" 
+                            className="w-7 h-7 object-contain drop-shadow"
+                          />
+                        ) : (
+                          <span className="text-lg">{editMerchantStampSymbol}</span>
+                        )}
+                      </div>
+                      <span className="text-[9px] text-[#D4AF37] font-bold">Gestempelt</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
               <div>
                 <label className="block text-white/60 text-xs uppercase tracking-widest mb-2 font-bold">Sprache</label>
                 <select
@@ -2948,6 +3169,9 @@ export default function DashboardPage() {
                     setNewMerchantName('');
                     setNewMerchantLogo('');
                     setNewMerchantSymbol('☕️');
+                    setNewMerchantStampType('emoji');
+                    setNewMerchantStampLogo('');
+                    setNewMerchantUseMainLogo(false);
                     setNewMerchantContactName('');
                     setNewMerchantContactPhone('');
                     setNewMerchantContactEmail('');
@@ -3089,39 +3313,203 @@ export default function DashboardPage() {
                   <p className="text-[10px] text-white/30 mt-1">{t.logoUploadSub}</p>
                 </div>
 
-                <div>
-                  <label className="block text-xs font-medium text-white/50 mb-2">{t.stampSymbol}</label>
-                  <div className="space-y-2">
-                    <select 
-                      value={!['☕️','🥐','🍔','🍕','✂️','💅','💆‍♀️','🍺','🍹','🛍️','⭐'].includes(newMerchantSymbol) ? 'custom' : newMerchantSymbol}
-                      onChange={(e) => {
-                        if (e.target.value === 'custom') setNewMerchantSymbol('✨');
-                        else setNewMerchantSymbol(e.target.value);
-                      }}
-                      className="w-full bg-[#111111] border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#D4AF37]"
+                {/* Stempel-Design */}
+                <div className="bg-white/[0.02] border border-white/10 rounded-2xl p-4 space-y-3">
+                  <label className="block text-white/60 text-xs uppercase tracking-widest font-bold">
+                    {t.stampSymbol || 'Stempel-Design'}
+                  </label>
+                  
+                  {/* Mode Selector */}
+                  <div className="grid grid-cols-2 gap-2 p-1 bg-black/40 rounded-xl border border-white/5">
+                    <button
+                      type="button"
+                      onClick={() => setNewMerchantStampType('emoji')}
+                      className={`py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
+                        newMerchantStampType === 'emoji' 
+                          ? 'bg-[#D4AF37] text-black shadow' 
+                          : 'text-white/60 hover:text-white'
+                      }`}
                     >
-                      <option value="☕️">☕️ Kaffeetasse (Café)</option>
-                      <option value="🥐">🥐 Croissant (Bäckerei)</option>
-                      <option value="🍔">🍔 Burger (Restaurant/Imbiss)</option>
-                      <option value="🍕">🍕 Pizza (Pizzeria)</option>
-                      <option value="✂️">✂️ Schere (Friseur/Barbershop)</option>
-                      <option value="💅">💅 Nagellack (Nagelstudio)</option>
-                      <option value="💆‍♀️">💆‍♀️ Massage (Spa/Kosmetik)</option>
-                      <option value="🍺">🍺 Bier (Bar/Pub)</option>
-                      <option value="🍹">🍹 Cocktail (Bar)</option>
-                      <option value="🛍️">🛍️ Einkaufstasche (Einzelhandel)</option>
-                      <option value="⭐">⭐ Stern (Allgemein)</option>
-                      <option value="custom">✍️ Eigenes Emoji eingeben...</option>
-                    </select>
-                    {(!['☕️','🥐','🍔','🍕','✂️','💅','💆‍♀️','🍺','🍹','🛍️','⭐'].includes(newMerchantSymbol)) && (
-                      <input 
-                        type="text"
-                        placeholder="Füge dein Emoji ein..."
-                        value={newMerchantSymbol}
-                        onChange={(e) => setNewMerchantSymbol(e.target.value)}
-                        className="w-full bg-[#1A1A1A] border border-[#D4AF37]/50 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#D4AF37]"
-                      />
-                    )}
+                      <span>✨</span> Emoji
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setNewMerchantStampType('logo')}
+                      className={`py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
+                        newMerchantStampType === 'logo' 
+                          ? 'bg-[#D4AF37] text-black shadow' 
+                          : 'text-white/60 hover:text-white'
+                      }`}
+                    >
+                      <span>🖼️</span> Eigenes Logo / Icon
+                    </button>
+                  </div>
+
+                  {newMerchantStampType === 'emoji' ? (
+                    <div className="space-y-2 pt-1">
+                      <select 
+                        value={!['☕️','🥐','🍔','🍕','✂️','💅','💆‍♀️','🍺','🍹','🛍️','⭐'].includes(newMerchantSymbol) ? 'custom' : newMerchantSymbol}
+                        onChange={(e) => {
+                          if (e.target.value === 'custom') setNewMerchantSymbol('✨');
+                          else setNewMerchantSymbol(e.target.value);
+                        }}
+                        className="w-full bg-[#111111] border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#D4AF37] text-sm"
+                      >
+                        <option value="☕️">☕️ Kaffeetasse (Café)</option>
+                        <option value="🥐">🥐 Croissant (Bäckerei)</option>
+                        <option value="🍔">🍔 Burger (Restaurant/Imbiss)</option>
+                        <option value="🍕">🍕 Pizza (Pizzeria)</option>
+                        <option value="✂️">✂️ Schere (Friseur/Barbershop)</option>
+                        <option value="💅">💅 Nagellack (Nagelstudio)</option>
+                        <option value="💆‍♀️">💆‍♀️ Massage (Spa/Kosmetik)</option>
+                        <option value="🍺">🍺 Bier (Bar/Pub)</option>
+                        <option value="🍹">🍹 Cocktail (Bar)</option>
+                        <option value="🛍️">🛍️ Einkaufstasche (Einzelhandel)</option>
+                        <option value="⭐">⭐ Stern (Allgemein)</option>
+                        <option value="custom">✍️ Eigenes Emoji eingeben...</option>
+                      </select>
+                      {(!['☕️','🥐','🍔','🍕','✂️','💅','💆‍♀️','🍺','🍹','🛍️','⭐'].includes(newMerchantSymbol)) && (
+                        <input 
+                          type="text"
+                          placeholder="Füge dein Emoji ein..."
+                          value={newMerchantSymbol}
+                          onChange={(e) => setNewMerchantSymbol(e.target.value)}
+                          className="w-full bg-[#1A1A1A] border border-[#D4AF37]/50 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-[#D4AF37] text-sm"
+                        />
+                      )}
+                    </div>
+                  ) : (
+                    <div className="space-y-3 pt-1">
+                      {/* Checkbox: Use main logo */}
+                      <label className="flex items-center gap-2.5 cursor-pointer bg-white/5 p-2.5 rounded-xl border border-white/5 hover:bg-white/[0.08] transition-colors">
+                        <input
+                          type="checkbox"
+                          checked={newMerchantUseMainLogo}
+                          onChange={(e) => setNewMerchantUseMainLogo(e.target.checked)}
+                          className="w-4 h-4 rounded text-[#D4AF37] focus:ring-[#D4AF37] bg-black/50 border-white/20"
+                        />
+                        <span className="text-xs text-white/90 font-medium">
+                          Haupt-Logo des Händlers als Stempel verwenden
+                        </span>
+                      </label>
+
+                      {/* Or upload custom stamp icon */}
+                      {!newMerchantUseMainLogo && (
+                        <div>
+                          <label className="block text-[11px] text-white/50 mb-1.5">
+                            Eigenes Stempel-Icon hochladen (PNG transparent empfohlen):
+                          </label>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            onChange={(e) => {
+                              const file = e.target.files?.[0];
+                              if (file) {
+                                const reader = new FileReader();
+                                reader.onload = (event) => {
+                                  const img = new Image();
+                                  img.onload = () => {
+                                    const canvas = document.createElement('canvas');
+                                    let width = img.width;
+                                    let height = img.height;
+                                    const maxSize = 300;
+                                    if (width > height) {
+                                      if (width > maxSize) {
+                                        height *= maxSize / width;
+                                        width = maxSize;
+                                      }
+                                    } else {
+                                      if (height > maxSize) {
+                                        width *= maxSize / height;
+                                        height = maxSize;
+                                      }
+                                    }
+                                    canvas.width = width;
+                                    canvas.height = height;
+                                    const ctx = canvas.getContext('2d');
+                                    if (ctx) {
+                                      ctx.drawImage(img, 0, 0, width, height);
+                                      setNewMerchantStampLogo(canvas.toDataURL('image/png'));
+                                    }
+                                  };
+                                  img.src = event.target?.result as string;
+                                };
+                                reader.readAsDataURL(file);
+                              }
+                            }}
+                            className="w-full text-xs text-white/70 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-white/10 file:text-white hover:file:bg-white/20 cursor-pointer"
+                          />
+                          {newMerchantStampLogo && (
+                            <div className="mt-2 flex items-center justify-between bg-black/40 p-2 rounded-xl border border-white/5">
+                              <span className="text-[11px] text-green-400 flex items-center gap-1.5">
+                                <span className="w-1.5 h-1.5 rounded-full bg-green-400"></span>
+                                Eigenes Icon aktiv
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => setNewMerchantStampLogo('')}
+                                className="text-[10px] text-red-400 hover:text-red-300"
+                              >
+                                Löschen
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Live Preview */}
+                  <div className="pt-2 border-t border-white/5">
+                    <span className="text-[10px] uppercase tracking-wider text-white/40 block mb-2 font-bold text-center">
+                      Live-Vorschau der Stempel
+                    </span>
+                    <div className="flex items-center justify-center gap-8 bg-black/40 rounded-xl p-3 border border-white/5">
+                      {/* Ungestempelt */}
+                      <div className="flex flex-col items-center gap-1.5">
+                        <div 
+                          className="w-11 h-11 rounded-full flex items-center justify-center relative overflow-hidden"
+                          style={{
+                            background: 'rgba(212,175,55,0.07)',
+                            border: '2px solid rgba(212,175,55,0.3)',
+                          }}
+                        >
+                          {(newMerchantStampType === 'logo' && (newMerchantUseMainLogo ? newMerchantLogo : newMerchantStampLogo)) ? (
+                            <img 
+                              src={newMerchantUseMainLogo ? newMerchantLogo : newMerchantStampLogo} 
+                              alt="Stamp uncollected" 
+                              className="w-7 h-7 object-contain opacity-25 grayscale"
+                            />
+                          ) : (
+                            <span className="text-lg opacity-20">{newMerchantSymbol}</span>
+                          )}
+                        </div>
+                        <span className="text-[9px] text-white/40 font-medium">Ungestempelt</span>
+                      </div>
+
+                      {/* Gestempelt */}
+                      <div className="flex flex-col items-center gap-1.5">
+                        <div 
+                          className="w-11 h-11 rounded-full flex items-center justify-center relative overflow-hidden shadow-md"
+                          style={{
+                            background: `radial-gradient(circle at 35% 28%, ${newMerchantColor || '#D4AF37'}, ${newMerchantColor || '#D4AF37'}, #5C3D08)`,
+                            border: `2px solid ${newMerchantColor || '#D4AF37'}`,
+                            boxShadow: `0 0 12px rgba(212,175,55,0.5)`,
+                          }}
+                        >
+                          {(newMerchantStampType === 'logo' && (newMerchantUseMainLogo ? newMerchantLogo : newMerchantStampLogo)) ? (
+                            <img 
+                              src={newMerchantUseMainLogo ? newMerchantLogo : newMerchantStampLogo} 
+                              alt="Stamp collected" 
+                              className="w-7 h-7 object-contain drop-shadow"
+                            />
+                          ) : (
+                            <span className="text-lg">{newMerchantSymbol}</span>
+                          )}
+                        </div>
+                        <span className="text-[9px] text-[#D4AF37] font-bold">Gestempelt</span>
+                      </div>
+                    </div>
                   </div>
                 </div>
 

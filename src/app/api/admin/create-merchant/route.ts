@@ -25,6 +25,8 @@ export async function POST(req: Request) {
       customPrice, 
       setupPrice,
       stampSymbol, 
+      stampLogoUrl,
+      useMainLogoAsStamp,
       logoUrl: logoBase64, 
       language, 
       stampGoal, 
@@ -65,12 +67,15 @@ export async function POST(req: Request) {
     }
 
     // Insert Merchant
+    const finalStampLogo = useMainLogoAsStamp ? finalLogoUrl : (stampLogoUrl || null);
+
     const insertPayload: any = {
       name: name,
       slug: slug,
       primary_color: primaryColor,
       stamp_symbol: stampSymbol || '☕️',
       logo_url: finalLogoUrl,
+      stamp_logo_url: finalStampLogo,
       is_active: false,
       subscription_status: 'unpaid',
       package_type: packageType,
@@ -85,6 +90,8 @@ export async function POST(req: Request) {
         contact_phone: contactPhone || null,
         contact_email: contactEmail || null,
         setup_price: setupPrice !== undefined && setupPrice !== null && setupPrice !== '' ? parseFloat(setupPrice) : 299,
+        stamp_logo_url: finalStampLogo,
+        use_main_logo_as_stamp: !!useMainLogoAsStamp,
       },
       contact_name: contactName || null,
       contact_phone: contactPhone || null,
@@ -103,6 +110,7 @@ export async function POST(req: Request) {
       delete insertPayload.contact_phone;
       delete insertPayload.contact_email;
       delete insertPayload.setup_price;
+      delete insertPayload.stamp_logo_url;
       const retry = await adminSupabase
         .from('merchants_loyality')
         .insert(insertPayload)

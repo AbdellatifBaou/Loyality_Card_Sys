@@ -19,6 +19,9 @@ export async function POST(req: Request) {
       logoUrl, 
       rewardText, 
       stampGoal, 
+      stampSymbol,
+      stampLogoUrl,
+      useMainLogoAsStamp,
       language,
       address,
       contactName,
@@ -56,6 +59,10 @@ export async function POST(req: Request) {
       ? parseFloat(setupPrice)
       : 0;
 
+    const finalStampLogo = useMainLogoAsStamp !== undefined
+      ? (useMainLogoAsStamp ? (logoUrl || currentMerchant?.logo_url) : (stampLogoUrl || null))
+      : (stampLogoUrl !== undefined ? stampLogoUrl : currentPush.stamp_logo_url);
+
     const updatedPush = {
       ...currentPush,
       updated_at: new Date().toISOString(),
@@ -64,12 +71,16 @@ export async function POST(req: Request) {
       contact_email: contactEmail !== undefined ? contactEmail : (currentPush.contact_email || null),
       setup_price: parsedSetupPrice,
       custom_price: parsedCustomPrice,
+      stamp_logo_url: finalStampLogo !== undefined ? finalStampLogo : (currentPush.stamp_logo_url || null),
+      use_main_logo_as_stamp: useMainLogoAsStamp !== undefined ? !!useMainLogoAsStamp : (currentPush.use_main_logo_as_stamp || false),
     };
 
     const updatePayload: any = {
       name,
       primary_color: primaryColor,
       logo_url: logoUrl,
+      stamp_logo_url: finalStampLogo !== undefined ? finalStampLogo : (currentPush.stamp_logo_url || null),
+      ...(stampSymbol !== undefined ? { stamp_symbol: stampSymbol } : {}),
       reward_text: rewardText,
       stamp_goal: stampGoal,
       language,
@@ -95,6 +106,7 @@ export async function POST(req: Request) {
       delete updatePayload.contact_email;
       delete updatePayload.setup_price;
       delete updatePayload.custom_price;
+      delete updatePayload.stamp_logo_url;
       const retry = await adminSupabase
         .from('merchants_loyality')
         .update(updatePayload)

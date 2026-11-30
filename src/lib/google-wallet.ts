@@ -75,7 +75,13 @@ const DICT = {
   }
 };
 
-const IMAGE_VERSION = '13';
+const IMAGE_VERSION = '14';
+
+function getStampRev(merchant: any): string {
+  if (merchant?.push_settings?.use_main_logo_as_stamp) return 'main';
+  const logo = merchant?.push_settings?.stamp_logo_url || merchant?.stamp_logo_url;
+  return logo ? `${logo.length}` : (merchant?.stamp_symbol || 'default');
+}
 
 // Normalize App URL: remove trailing slash if present
 const appUrl = (process.env.NEXT_PUBLIC_APP_URL || '').replace(/\/$/, '');
@@ -227,7 +233,7 @@ export async function updateLoyaltyClass(classId: string, merchant: any) {
   if (appUrl && !appUrl.includes('localhost')) {
     sharedFields.heroImage = {
       sourceUri: {
-        uri: `${appUrl}/api/images/card/0?v=${IMAGE_VERSION}&rev=${merchant?.push_settings?.hero_image?.length || 0}&merchant=${merchant.slug}`,
+        uri: `${appUrl}/api/images/card/0?v=${IMAGE_VERSION}&rev=${merchant?.push_settings?.hero_image?.length || 0}&srev=${getStampRev(merchant)}&merchant=${merchant.slug}`,
       },
       contentDescription: {
         defaultValue: {
@@ -313,7 +319,7 @@ export async function createLoyaltyClass(classId: string, merchant: any) {
       ? {
           heroImage: {
             sourceUri: {
-              uri: `${appUrl}/api/images/card/0?v=${IMAGE_VERSION}&rev=${merchant?.push_settings?.hero_image?.length || 0}&merchant=${merchant.slug}`,
+              uri: `${appUrl}/api/images/card/0?v=${IMAGE_VERSION}&rev=${merchant?.push_settings?.hero_image?.length || 0}&srev=${getStampRev(merchant)}&merchant=${merchant.slug}`,
             },
             contentDescription: {
               defaultValue: {
@@ -375,7 +381,7 @@ export async function generateLoyaltyObjectJwt(classId: string, objectId: string
     ...(appUrl && !appUrl.includes('localhost')
       ? {
           heroImage: {
-            sourceUri: { uri: `${appUrl}/api/images/card/${points}?v=${IMAGE_VERSION}&rev=${merchant?.push_settings?.hero_image?.length || 0}&merchant=${merchant.slug}` },
+            sourceUri: { uri: `${appUrl}/api/images/card/${points}?v=${IMAGE_VERSION}&rev=${merchant?.push_settings?.hero_image?.length || 0}&srev=${getStampRev(merchant)}&merchant=${merchant.slug}` },
           },
         }
       : {}),
@@ -452,8 +458,8 @@ export async function updateLoyaltyObjectPoints(objectId: string, points: number
     const stampGoal = merchant?.stamp_goal || 9;
 
     const heroImageUri = points >= stampGoal
-      ? `${appUrl}/api/images/redeem?v=${IMAGE_VERSION}&rev=${merchant?.push_settings?.hero_image?.length || 0}&merchant=${merchant?.slug}`
-      : `${appUrl}/api/images/card/${points}?v=${IMAGE_VERSION}&rev=${merchant?.push_settings?.hero_image?.length || 0}&merchant=${merchant?.slug}`;
+      ? `${appUrl}/api/images/redeem?v=${IMAGE_VERSION}&rev=${merchant?.push_settings?.hero_image?.length || 0}&srev=${getStampRev(merchant)}&merchant=${merchant?.slug}`
+      : `${appUrl}/api/images/card/${points}?v=${IMAGE_VERSION}&rev=${merchant?.push_settings?.hero_image?.length || 0}&srev=${getStampRev(merchant)}&merchant=${merchant?.slug}`;
 
     const updatedObject: any = {
       loyaltyPoints: {

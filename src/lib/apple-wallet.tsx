@@ -415,7 +415,8 @@ async function generateStripBuffer(
   language?: string,
   rewardText?: string,
   heroImageUrl?: string | null,
-  merchantName?: string
+  merchantName?: string,
+  stampLogoUrl?: string | null
 ): Promise<Buffer> {
   const gold = primaryColor || '#D4AF37';
   const rgb = hexToRgbRaw(gold);
@@ -687,7 +688,20 @@ async function generateStripBuffer(
                       : `inset 0 3px 8px rgba(0,0,0,0.5)`,
                   }}
                 >
-                  {stamped ? (
+                  {stampLogoUrl ? (
+                    <img
+                      src={stampLogoUrl}
+                      style={{
+                        width: `${Math.round(size * 0.65)}px`,
+                        height: `${Math.round(size * 0.65)}px`,
+                        objectFit: 'contain',
+                        opacity: stamped ? 1 : 0.22,
+                        filter: stamped
+                          ? `drop-shadow(0 0 10px rgba(${rgb}, 0.85)) drop-shadow(0 0 4px rgba(255, 255, 255, 0.6))`
+                          : 'grayscale(100%)',
+                      }}
+                    />
+                  ) : stamped ? (
                     <span
                       style={{
                         fontSize: emojiSize,
@@ -695,7 +709,7 @@ async function generateStripBuffer(
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        filter: `drop-shadow(0 0 10px rgba(${rgb}, 0.85)) drop-shadow(0 0 4px rgba(255, 255, 255, 0.6))`,
+                        filter: `drop-shadow(0 0 10px rgba(${rgb}, 0.85)) drop-shadow(0 0 4px rgba(255, 255, 255, 0.6))`
                       }}
                     >
                       {stampSymbol}
@@ -793,6 +807,7 @@ export async function generatePkPass(merchant: MerchantData, customer: CustomerD
   const stampSymbol = merchant.stamp_symbol || '✨';
   const rewardText = merchant.reward_text || (merchant.language === 'fr' ? '1 Récompense Gratuite' : '1 Gratis Belohnung');
   const heroImageUrl = merchant.push_settings?.hero_image || null;
+  const stampLogoUrl = merchant.push_settings?.stamp_logo_url || (merchant as any).stamp_logo_url || (merchant.push_settings?.use_main_logo_as_stamp ? merchant.logo_url : null) || null;
 
   const strip3x = await generateStripBuffer(
     currentPoints,
@@ -802,7 +817,8 @@ export async function generatePkPass(merchant: MerchantData, customer: CustomerD
     merchant.language,
     rewardText,
     heroImageUrl,
-    merchant.name
+    merchant.name,
+    stampLogoUrl
   );
 
   const [strip1x, strip2x] = await Promise.all([
