@@ -561,7 +561,7 @@ export async function sendClassMessage(classId: string, header: string, body: st
     const message = {
       header: header,
       body: body,
-      id: `MARKETING_MESSAGE_${Date.now()}`,
+      id: `MARKETING_MESSAGE_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
       messageType: 'TEXT_AND_NOTIFY'
     };
 

@@ -14,30 +14,61 @@ export async function POST(req: Request) {
     const cleanSlug = decodeURIComponent(slug).toLowerCase();
     const adminSupabase = getAdminSupabase();
 
-    // 1. Google Wallet (Class message)
-    try {
-      const classId = `marketif_loyalty_${cleanSlug}`;
-      await sendClassMessage(classId, header, body);
-      await sendClassMessage(`${classId}_de_v3`, header, body).catch(() => {});
-      await sendClassMessage(`${classId}_fr_v3`, header, body).catch(() => {});
-      await sendClassMessage(`${classId}_de_v2`, header, body).catch(() => {});
-      await sendClassMessage(`${classId}_fr_v2`, header, body).catch(() => {});
-      await sendClassMessage(`${classId}_de`, header, body).catch(() => {});
-      await sendClassMessage(`${classId}_fr`, header, body).catch(() => {});
-    } catch (gErr: any) {
-      console.warn('[Broadcast Message] Google Wallet class message skipped or failed:', gErr?.message || gErr);
-    }
-
-    // 2. Fetch merchant ID
+    // 1. Fetch merchant first so we know exact slug, language, and class_version
     const { data: merchantData, error: mError } = await adminSupabase
       .from('merchants_loyality')
-      .select('id')
-      .eq('slug', cleanSlug)
-      .single();
+      .select('id, slug, language, push_settings')
+      .ilike('slug', cleanSlug)
+      .maybeSingle();
 
     if (mError || !merchantData) {
       return NextResponse.json({ error: 'Händler nicht gefunden' }, { status: 404 });
     }
+
+    // 2. Google Wallet (Class message across active + legacy classIds)
+    const lang = merchantData.language || 'de';
+    const classVer = merchantData.push_settings?.class_version || 'v3';
+    const baseClassId = `marketif_loyalty_${merchantData.slug}`;
+    const candidateClassIds = Array.from(new Set([
+      `${baseClassId}_${lang}_${classVer}`,
+      `${baseClassId}_de_v3`,
+      `${baseClassId}_fr_v3`,
+      `${baseClassId}_en_v3`,
+      `${baseClassId}_de_v2`,
+      `${baseClassId}_fr_v2`,
+      `${baseClassId}_en_v2`,
+      `${baseClassId}_de`,
+      `${baseClassId}_fr`,
+      `${baseClassId}_en`,
+      baseClassId,
+    ]));
+
+    let googleSentCount = 0;
+    const googleErrors: string[] = [];
+    const results = await Promise.allSettled(
+      candidateClassIds.map(async (cid) => {
+        await sendClassMessage(cid, header, body);
+        return cid;
+      })
+    );
+
+    for (let i = 0; i < results.length; i++) {
+      const res = results[i];
+      if (res.status === 'fulfilled') {
+        googleSentCount++;
+      } else {
+        const status = res.reason?.response?.status || res.reason?.code;
+        if (status !== 404) {
+          const msg = res.reason?.response?.data?.error?.message || res.reason?.message || String(res.reason);
+          googleErrors.push(`${candidateClassIds[i]}: ${msg}`);
+        }
+      }
+    }
+
+    if (googleErrors.length > 0) {
+      console.warn('[Broadcast Message] Google Wallet non-404 errors:', googleErrors);
+    }
+    console.log(`[Broadcast Message] Google Wallet class messages sent: ${googleSentCount}/${candidateClassIds.length}`);
 
     // 3. Log marketing message in database
     const { error: insertError } = await adminSupabase.from('messages_loyality').insert({

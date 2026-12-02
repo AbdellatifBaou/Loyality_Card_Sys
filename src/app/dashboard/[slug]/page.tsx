@@ -528,11 +528,15 @@ export default function MerchantDashboardPage({ params }: { params: Promise<{ sl
     setMsgSuccess('');
     
     try {
-      await fetch('/api/wallet/message', {
+      const res = await fetch('/api/wallet/message', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${localStorage.getItem(`auth_${slug}`)}` },
         body: JSON.stringify({ slug, header: msgTitle, body: msgBody })
       });
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error || 'Fehler beim Senden');
+      }
       setMsgSuccess((t as any).msgSentSuccess || 'Nachricht erfolgreich an alle Kunden gesendet!');
       setMsgTitle('');
       setMsgBody('');
