@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Users, Coffee, Gift, Activity, CreditCard, RefreshCw, Trash2, AlertTriangle, Unlock, Lock, LogOut, BarChart2, BarChart3, Store, DollarSign, Download, FileText, X, Edit3, Search, Filter, RotateCcw, MessageCircle, Mail, Check } from 'lucide-react';
+import { Users, Coffee, Gift, Activity, CreditCard, RefreshCw, Trash2, AlertTriangle, Unlock, Lock, LogOut, BarChart2, BarChart3, Store, DollarSign, Download, FileText, X, Edit3, Search, Filter, RotateCcw, MessageCircle, Mail, Check, ExternalLink, Copy } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 import { ADMIN_DICT } from '@/locales/admin';
 import InvoiceModal from '@/components/InvoiceModal';
@@ -742,6 +742,11 @@ export default function DashboardPage() {
   };
 
   
+  const copyMerchantLink = (url: string, label: string) => {
+    navigator.clipboard.writeText(url);
+    showToast(`${label} kopiert!`, 'success');
+  };
+
   const handleResetPin = (merchantId: string, currentPin: string) => {
     setResetPinData({ merchantId, currentPin });
     setResetPinValue('');
@@ -1400,6 +1405,35 @@ export default function DashboardPage() {
                               <button onClick={() => handleResetPin(m.id, m.admin_pin)} className="text-[#D4AF37] hover:text-white transition-colors ml-1" title="Passwort ändern">
                                 <Edit3 className="w-3 h-3" />
                               </button>
+                            </div>
+                            <div className="mt-1.5 flex flex-wrap items-center gap-1 font-sans">
+                              <a
+                                href={`https://treue.marketif.de/join/${m.slug}`}
+                                target="_blank"
+                                rel="noreferrer"
+                                title={`https://treue.marketif.de/join/${m.slug}`}
+                                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#D4AF37]/10 hover:bg-[#D4AF37]/20 text-[#D4AF37] border border-[#D4AF37]/20 text-[10px] font-semibold transition-colors"
+                              >
+                                <ExternalLink size={9} /> Join
+                              </a>
+                              <a
+                                href={`https://treue.marketif.de/dashboard/${m.slug}`}
+                                target="_blank"
+                                rel="noreferrer"
+                                title={`https://treue.marketif.de/dashboard/${m.slug}`}
+                                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-blue-500/10 hover:bg-blue-500/20 text-blue-400 border border-blue-500/20 text-[10px] font-semibold transition-colors"
+                              >
+                                <ExternalLink size={9} /> Dash
+                              </a>
+                              <a
+                                href={`https://treue.marketif.de/${m.slug}`}
+                                target="_blank"
+                                rel="noreferrer"
+                                title={`https://treue.marketif.de/${m.slug}`}
+                                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/20 text-[10px] font-semibold transition-colors"
+                              >
+                                <ExternalLink size={9} /> Scan
+                              </a>
                             </div>
                           </td>
                           <td className="p-4">
@@ -2700,7 +2734,47 @@ export default function DashboardPage() {
       {editMerchant && (
         <div className="fixed inset-0 bg-black/80 flex items-start justify-center p-4 z-50 backdrop-blur-sm overflow-y-auto">
           <div className="bg-[#111111] border border-white/10 rounded-3xl p-8 max-w-md w-full my-8">
-            <h3 className="text-xl font-bold text-white mb-6">Händler bearbeiten</h3>
+            <h3 className="text-xl font-bold text-white mb-4">Händler bearbeiten</h3>
+
+            {/* Händler-Links Schnellzugriff */}
+            {editMerchant.slug && (
+              <div className="mb-5 p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 space-y-2 text-xs">
+                <p className="text-white/50 text-[10px] uppercase tracking-widest font-bold">Händler-Links</p>
+                {[
+                  { label: 'Join-Link', url: `https://treue.marketif.de/join/${editMerchant.slug}` },
+                  { label: 'Dashboard', url: `https://treue.marketif.de/dashboard/${editMerchant.slug}` },
+                  { label: 'Scanner', url: `https://treue.marketif.de/${editMerchant.slug}` },
+                ].map((item) => (
+                  <div key={item.label} className="flex items-center justify-between gap-2 bg-black/40 px-2.5 py-1.5 rounded-lg border border-white/5">
+                    <div className="min-w-0 flex-1">
+                      <span className="text-[10px] text-white/40 block">{item.label}</span>
+                      <a href={item.url} target="_blank" rel="noreferrer" className="text-blue-400 hover:underline truncate block text-[11px] font-mono">
+                        {item.url}
+                      </a>
+                    </div>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => copyMerchantLink(item.url, item.label)}
+                        className="p-1.5 rounded-md bg-white/5 hover:bg-white/10 text-white/70 hover:text-white transition-colors"
+                        title={`${item.label} kopieren`}
+                      >
+                        <Copy size={12} />
+                      </button>
+                      <a
+                        href={item.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="p-1.5 rounded-md bg-white/5 hover:bg-white/10 text-white/70 hover:text-white transition-colors"
+                        title={`${item.label} öffnen`}
+                      >
+                        <ExternalLink size={12} />
+                      </a>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
 
             <div className="space-y-4">
               <div>
