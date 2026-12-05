@@ -69,11 +69,8 @@ export async function POST(req: Request) {
       ? (finalWalletLogo || logoUrl || currentMerchant?.logo_url)
       : (stampLogoUrl !== undefined ? stampLogoUrl : currentPush.stamp_logo_url);
 
-    const prevMainLogo = currentMerchant?.logo_url || '';
-    const prevWalletLogo = currentPush.wallet_logo_url || '';
-    const logoChanged = (logoUrl || '') !== prevMainLogo || (finalWalletLogo || '') !== prevWalletLogo;
     const prevClassVersion = currentPush.class_version || 'v3';
-    const newClassVersion = logoChanged ? `v_${Date.now().toString(36)}` : prevClassVersion;
+    const newClassVersion = `v_${Date.now().toString(36)}`;
 
     const updatedPush = {
       ...currentPush,
