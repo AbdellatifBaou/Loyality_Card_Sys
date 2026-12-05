@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { validateAuth } from '@/lib/auth';
-import { updateLoyaltyClass } from '@/lib/google-wallet';
+import { createLoyaltyClass, updateLoyaltyClass } from '@/lib/google-wallet';
 
 function getAdminSupabase() {
   return createClient(
@@ -69,6 +69,12 @@ export async function POST(req: Request) {
       ? (finalWalletLogo || logoUrl || currentMerchant?.logo_url)
       : (stampLogoUrl !== undefined ? stampLogoUrl : currentPush.stamp_logo_url);
 
+    const prevMainLogo = currentMerchant?.logo_url || '';
+    const prevWalletLogo = currentPush.wallet_logo_url || '';
+    const logoChanged = (logoUrl || '') !== prevMainLogo || (finalWalletLogo || '') !== prevWalletLogo;
+    const prevClassVersion = currentPush.class_version || 'v3';
+    const newClassVersion = logoChanged ? `v_${Date.now().toString(36)}` : prevClassVersion;
+
     const updatedPush = {
       ...currentPush,
       updated_at: new Date().toISOString(),
@@ -81,6 +87,7 @@ export async function POST(req: Request) {
       stamp_logo_url: finalStampLogo !== undefined ? finalStampLogo : (currentPush.stamp_logo_url || null),
       use_wallet_logo_as_stamp: isUsingWalletLogoForStamp,
       use_main_logo_as_stamp: isUsingWalletLogoForStamp,
+      class_version: newClassVersion,
     };
 
     const updatePayload: any = {
@@ -136,7 +143,19 @@ export async function POST(req: Request) {
       const lang = fullMerchantData.language || 'de';
       const otherLang = lang === 'de' ? 'fr' : 'de';
 
-      // 1. Update Google Wallet Classes
+      // 1. Update Google Wallet Classes (create new classVersion if bumped, and patch existing ones)
+      if (newClassVersion !== prevClassVersion) {
+        try {
+          await createLoyaltyClass(`marketif_loyalty_${currentMerchant.slug}_${lang}_${newClassVersion}`, fullMerchantData);
+        } catch (newClsErr) {
+          console.warn('Failed to create new versioned Google Wallet class:', newClsErr);
+        }
+      }
+      if (prevClassVersion && prevClassVersion !== 'v3' && prevClassVersion !== 'v2') {
+        try {
+          await updateLoyaltyClass(`marketif_loyalty_${currentMerchant.slug}_${lang}_${prevClassVersion}`, fullMerchantData);
+        } catch (_) {}
+      }
       try {
         await updateLoyaltyClass(`marketif_loyalty_${currentMerchant.slug}_${lang}_v3`, fullMerchantData);
       } catch (_) {}
