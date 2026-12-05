@@ -50,153 +50,178 @@ export default function TableStandModal({ merchant, onClose, lang: defaultLang =
     const isDark = theme === 'dark';
 
     const bgClass = isDark
-      ? 'bg-[#111111] text-white border-white/10'
-      : 'bg-white text-gray-900 border-gray-300 shadow-sm';
+      ? 'bg-[#0d0d0f] text-white border-white/15'
+      : 'bg-white text-gray-900 border-gray-200 shadow-sm';
 
     const innerCardBg = isDark
-      ? 'bg-white/5 border-white/10'
-      : 'bg-gray-50 border-gray-200';
+      ? 'bg-white/[0.04] border-white/10'
+      : 'bg-gray-50/90 border-gray-200/80';
 
     return (
       <div 
-        className={`w-full h-full flex flex-col justify-between p-6 sm:p-8 rounded-none border ${bgClass} relative overflow-hidden transition-all`}
+        className={`w-full h-full flex flex-col justify-between rounded-2xl border ${bgClass} relative overflow-hidden transition-all print:rounded-xl`}
       >
-        {/* Top Header: Merchant Logo / Name & Optional Table Number */}
-        <div>
-          <div className="flex items-center justify-between gap-3 mb-4">
-            <div className="flex items-center gap-3">
-              {merchant?.logo_url ? (
-                <img 
-                  src={merchant.logo_url} 
-                  alt={merchant.name} 
-                  className="w-12 h-12 object-contain bg-white/10 p-1 border border-black/10"
-                />
-              ) : (
+        {/* Top Brand Accent Strip */}
+        <div className="h-2 w-full shrink-0" style={{ backgroundColor: primaryColor }} />
+
+        <div className="flex-1 flex flex-col justify-between p-6 sm:p-7">
+          {/* Top Header: Merchant Logo / Name & Optional Table Number */}
+          <div>
+            <div className="flex items-center justify-between gap-3 mb-4">
+              <div className="flex items-center gap-3">
+                {merchant?.logo_url ? (
+                  <div className={`w-12 h-12 rounded-2xl flex items-center justify-center p-1.5 border shrink-0 ${isDark ? 'bg-white/10 border-white/15' : 'bg-gray-50 border-gray-200'}`}>
+                    <img 
+                      src={merchant.logo_url} 
+                      alt={merchant.name} 
+                      className="w-full h-full object-contain"
+                    />
+                  </div>
+                ) : (
+                  <div 
+                    className="w-11 h-11 rounded-2xl flex items-center justify-center font-black text-lg text-black shrink-0"
+                    style={{ backgroundColor: primaryColor }}
+                  >
+                    <Store size={20} />
+                  </div>
+                )}
+                <div>
+                  <h3 className="font-black text-lg sm:text-xl tracking-tight leading-tight">
+                    {merchant?.name}
+                  </h3>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.18em] opacity-55 mt-0.5">
+                    {lang === 'fr' ? 'Programme de Fidélité' : 'Offizielle Treuekarte'}
+                  </p>
+                </div>
+              </div>
+
+              {showTableNumber && tableNumber && (
                 <div 
-                  className="w-11 h-11 flex items-center justify-center font-black text-lg text-black shadow-md"
-                  style={{ backgroundColor: primaryColor }}
+                  className="px-3 py-1 rounded-full border text-xs font-black tracking-wide flex items-center gap-1 shrink-0"
+                  style={{ 
+                    backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : `${primaryColor}15`,
+                    borderColor: `${primaryColor}66`,
+                    color: isDark ? primaryColor : '#111827'
+                  }}
                 >
-                  <Store size={22} />
+                  <Hash size={12} style={{ color: primaryColor }} />
+                  <span>{lang === 'fr' ? `Table ${tableNumber}` : `Tisch ${tableNumber}`}</span>
                 </div>
               )}
-              <div>
-                <h3 className="font-extrabold text-lg sm:text-xl tracking-tight leading-tight">
-                  {merchant?.name}
-                </h3>
-                <p className="text-[11px] font-semibold uppercase tracking-widest opacity-60">
-                  {lang === 'fr' ? 'Programme de Fidélité' : 'Offizielle Treuekarte'}
-                </p>
-              </div>
             </div>
 
-            {showTableNumber && tableNumber && (
-              <div 
-                className="px-3 py-1 border text-xs font-black tracking-wider flex items-center gap-1 shadow-sm"
-                style={{ 
-                  backgroundColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.05)',
-                  borderColor: primaryColor,
-                  color: isDark ? primaryColor : '#111827'
-                }}
+            {/* Headline & Subtitle */}
+            <div className="text-center my-2.5">
+              <h2 
+                className="text-xl sm:text-[24px] font-black leading-tight tracking-tight mb-1.5"
+                style={{ color: isDark ? '#ffffff' : '#0f172a' }}
               >
-                <Hash size={12} style={{ color: primaryColor }} />
-                <span>{lang === 'fr' ? `Table ${tableNumber}` : `Tisch ${tableNumber}`}</span>
-              </div>
-            )}
-          </div>
-
-          {/* Headline & Subtitle */}
-          <div className="text-center my-3">
-            <h2 
-              className="text-xl sm:text-2xl font-black leading-tight tracking-tight mb-1.5"
-              style={{ color: isDark ? '#ffffff' : '#111827' }}
-            >
-              {headline}
-            </h2>
-            <p className="text-xs sm:text-sm font-medium opacity-75 max-w-sm mx-auto leading-relaxed">
-              {subheadline}
-            </p>
-          </div>
-        </div>
-
-        {/* Center: High-Res Clean QR Code (NO center icon overlay) */}
-        <div className="flex flex-col items-center justify-center my-3">
-          <div className="p-3 bg-white shadow-md border border-gray-300">
-            <img 
-              src={qrUrl} 
-              alt="Treuekarte QR Code" 
-              className="w-40 h-40 sm:w-48 sm:h-48 object-contain"
-            />
-          </div>
-          <p className="text-[11px] font-bold mt-2.5 tracking-wide flex items-center gap-1.5 opacity-80">
-            <Smartphone size={13} style={{ color: primaryColor }} />
-            <span>{lang === 'fr' ? 'Scannez simplement avec votre appareil photo' : 'Einfach mit der Smartphone-Kamera scannen'}</span>
-          </p>
-        </div>
-
-        {/* Highlights: Reward Goal & Welcome Bonus */}
-        <div className="space-y-2 mb-2">
-          {welcomeBonus > 0 && (
-            <div 
-              className="px-3.5 py-2 flex items-center justify-center gap-2 text-xs font-bold shadow-sm"
-              style={{ 
-                backgroundColor: `${primaryColor}22`, 
-                color: isDark ? primaryColor : '#000000',
-                border: `1px solid ${primaryColor}44`
-              }}
-            >
-              <span>
-                {lang === 'fr' 
-                  ? `Cadeau de bienvenue : +${welcomeBonus} tampon(s) offert(s) dès l'inscription !` 
-                  : `Willkommens-Geschenk: +${welcomeBonus} Stempel direkt beim Start geschenkt!`}
-              </span>
+                {headline}
+              </h2>
+              <p className="text-xs sm:text-[13px] font-medium opacity-70 max-w-xs mx-auto leading-relaxed">
+                {subheadline}
+              </p>
             </div>
-          )}
+          </div>
 
-          <div className={`p-3 border ${innerCardBg} flex items-center justify-between gap-3 text-xs`}>
-            <div className="flex items-center gap-2.5">
+          {/* Center: Modern Framed High-Res QR Code */}
+          <div className="flex flex-col items-center justify-center my-3">
+            <div 
+              className="relative p-3.5 rounded-3xl bg-white border-2"
+              style={{ borderColor: isDark ? 'rgba(255,255,255,0.18)' : `${primaryColor}55` }}
+            >
+              <img 
+                src={qrUrl} 
+                alt={lang === 'fr' ? 'QR Code Carte de Fidélité' : 'Treuekarte QR Code'} 
+                className="w-40 h-40 sm:w-44 sm:h-44 object-contain"
+              />
               <div 
-                className="w-8 h-8 flex items-center justify-center font-black text-black shrink-0 shadow-sm"
+                className="absolute -bottom-2.5 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full text-[9px] font-black uppercase tracking-[0.2em] text-black whitespace-nowrap"
                 style={{ backgroundColor: primaryColor }}
               >
-                <Award size={16} />
-              </div>
-              <div>
-                <p className="font-extrabold leading-tight">
-                  {lang === 'fr' ? `${stampGoal} Tampons = Récompense` : `${stampGoal} Stempel = Prämie`}
-                </p>
-                <p className="text-[11px] opacity-70 truncate max-w-[200px] sm:max-w-[240px]">
-                  {rewardDesc}
-                </p>
+                {lang === 'fr' ? 'SCANNER' : 'SCANNEN'}
               </div>
             </div>
-            <div className="text-right shrink-0">
-              <span className="text-[10px] uppercase font-bold px-2 py-0.5 bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-mono">
-                {lang === 'fr' ? '100% Gratuit' : '100% Gratis'}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* 3-Step Guide & Wallet Compatibility Badge */}
-        <div className="pt-2 border-t border-black/10 dark:border-white/10">
-          <div className="grid grid-cols-3 gap-2 text-center text-[10px] font-semibold opacity-80 mb-2.5">
-            <div className="flex flex-col items-center">
-              <span className="font-black text-xs" style={{ color: primaryColor }}>1.</span>
-              <span>{lang === 'fr' ? 'Scannez le QR' : 'QR scannen'}</span>
-            </div>
-            <div className="flex flex-col items-center">
-              <span className="font-black text-xs" style={{ color: primaryColor }}>2.</span>
-              <span>{lang === 'fr' ? 'Enregistrer' : 'Wallet sichern'}</span>
-            </div>
-            <div className="flex flex-col items-center">
-              <span className="font-black text-xs" style={{ color: primaryColor }}>3.</span>
-              <span>{lang === 'fr' ? 'Profiter' : 'Belohnung holen'}</span>
-            </div>
+            <p className="text-[11px] font-semibold mt-4 tracking-wide flex items-center gap-1.5 opacity-75">
+              <Smartphone size={13} style={{ color: primaryColor }} />
+              <span>{lang === 'fr' ? 'Scannez simplement avec votre appareil photo' : 'Einfach mit der Smartphone-Kamera scannen'}</span>
+            </p>
           </div>
 
-          <div className="flex items-center justify-between text-[10px] opacity-50 font-medium">
-            <span>Apple Wallet & Google Wallet</span>
-            <span>treue.marketif.de</span>
+          {/* Highlights: Reward Goal & Welcome Bonus */}
+          <div className="space-y-2 mb-2.5">
+            {welcomeBonus > 0 && (
+              <div 
+                className="px-3.5 py-2 rounded-2xl flex items-center justify-center gap-2 text-xs font-bold"
+                style={{ 
+                  backgroundColor: isDark ? `${primaryColor}1F` : `${primaryColor}18`, 
+                  color: isDark ? primaryColor : '#111827',
+                  border: `1px solid ${primaryColor}44`
+                }}
+              >
+                <span>
+                  {lang === 'fr' 
+                    ? `Cadeau de bienvenue : +${welcomeBonus} tampon(s) offert(s) !` 
+                    : `Willkommens-Geschenk: +${welcomeBonus} Stempel gratis zum Start!`}
+                </span>
+              </div>
+            )}
+
+            <div className={`p-3 rounded-2xl border ${innerCardBg} flex items-center justify-between gap-3 text-xs`}>
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div 
+                  className="w-9 h-9 rounded-xl flex items-center justify-center font-black text-black shrink-0"
+                  style={{ backgroundColor: primaryColor }}
+                >
+                  <Award size={17} />
+                </div>
+                <div className="min-w-0">
+                  <p className="font-extrabold leading-tight truncate">
+                    {lang === 'fr' ? `${stampGoal} Tampons = Récompense` : `${stampGoal} Stempel = Prämie`}
+                  </p>
+                  <p className="text-[11px] opacity-65 truncate max-w-[190px] sm:max-w-[230px]">
+                    {rewardDesc}
+                  </p>
+                </div>
+              </div>
+              <div className="text-right shrink-0">
+                <span className={`text-[10px] uppercase font-extrabold px-2.5 py-1 rounded-full ${isDark ? 'bg-emerald-500/20 text-emerald-300' : 'bg-emerald-100 text-emerald-700'}`}>
+                  {lang === 'fr' ? '100% Gratuit' : '100% Gratis'}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* 3-Step Guide & Wallet Compatibility Footer */}
+          <div className={`pt-3 border-t ${isDark ? 'border-white/10' : 'border-gray-200'}`}>
+            <div className="grid grid-cols-3 gap-2 text-center text-[10px] font-semibold mb-3">
+              <div className="flex flex-col items-center gap-1">
+                <span 
+                  className="w-5 h-5 rounded-full flex items-center justify-center font-black text-[10px] text-black"
+                  style={{ backgroundColor: primaryColor }}
+                >1</span>
+                <span className="opacity-80">{lang === 'fr' ? 'Scannez le QR' : 'QR scannen'}</span>
+              </div>
+              <div className="flex flex-col items-center gap-1">
+                <span 
+                  className="w-5 h-5 rounded-full flex items-center justify-center font-black text-[10px] text-black"
+                  style={{ backgroundColor: primaryColor }}
+                >2</span>
+                <span className="opacity-80">{lang === 'fr' ? 'Ajoutez au Wallet' : 'Wallet sichern'}</span>
+              </div>
+              <div className="flex flex-col items-center gap-1">
+                <span 
+                  className="w-5 h-5 rounded-full flex items-center justify-center font-black text-[10px] text-black"
+                  style={{ backgroundColor: primaryColor }}
+                >3</span>
+                <span className="opacity-80">{lang === 'fr' ? 'Profitez !' : 'Prämie holen'}</span>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between text-[10px] opacity-50 font-semibold tracking-wide">
+              <span>Apple Wallet · Google Wallet</span>
+              <span>treue.marketif.de</span>
+            </div>
           </div>
         </div>
       </div>
@@ -345,7 +370,7 @@ export default function TableStandModal({ merchant, onClose, lang: defaultLang =
               type="button"
               onClick={handlePrint}
               className="flex items-center gap-1.5 px-4 py-2 bg-[#8097ff] hover:bg-[#6c85ff] text-black rounded-xl text-xs font-bold transition-all shadow-lg hover:scale-105 active:scale-95"
-              title="Drucken / Als PDF speichern"
+              title={lang === 'fr' ? 'Imprimer / Enregistrer en PDF' : 'Drucken / Als PDF speichern'}
             >
               <Printer size={16} />
               <span>{lang === 'fr' ? 'Imprimer / PDF' : 'Drucken / Als PDF'}</span>
@@ -373,7 +398,7 @@ export default function TableStandModal({ merchant, onClose, lang: defaultLang =
               type="button"
               onClick={() => setFormat('tent')}
               className={`px-3 py-1.5 rounded-xl font-bold border transition-all ${format === 'tent' ? 'bg-white/20 text-white border-white/40' : 'bg-white/5 text-white/60 border-white/10 hover:bg-white/10'}`}
-              title="Zweiseitiger Klappaufsteller (A4 Falten) – Ideal zum Hinstellen ohne Halter"
+              title={lang === 'fr' ? 'Chevalet pliable recto-verso (A4) – Idéal sans support' : 'Zweiseitiger Klappaufsteller (A4 Falten) – Ideal zum Hinstellen ohne Halter'}
             >
               {lang === 'fr' ? 'Chevalet 2 Faces (Pliable A4)' : 'Klapp-Aufsteller (A4 Zelt)'}
             </button>
@@ -381,17 +406,17 @@ export default function TableStandModal({ merchant, onClose, lang: defaultLang =
               type="button"
               onClick={() => setFormat('a6')}
               className={`px-3 py-1.5 rounded-xl font-bold border transition-all ${format === 'a6' ? 'bg-white/20 text-white border-white/40' : 'bg-white/5 text-white/60 border-white/10 hover:bg-white/10'}`}
-              title="A6 Hochformat – Passend für klassische Acryl-Tischständer"
+              title={lang === 'fr' ? 'Format A6 – Idéal pour les porte-menus en acrylique' : 'A6 Hochformat – Passend für klassische Acryl-Tischständer'}
             >
-              A6 (Acryl-Halter)
+              {lang === 'fr' ? 'A6 (Support Acrylique)' : 'A6 (Acryl-Halter)'}
             </button>
             <button
               type="button"
               onClick={() => setFormat('a5')}
               className={`px-3 py-1.5 rounded-xl font-bold border transition-all ${format === 'a5' ? 'bg-white/20 text-white border-white/40' : 'bg-white/5 text-white/60 border-white/10 hover:bg-white/10'}`}
-              title="A5 Großformat – Perfekt für Theke und Kasse"
+              title={lang === 'fr' ? 'Format A5 – Parfait pour le comptoir et la caisse' : 'A5 Großformat – Perfekt für Theke und Kasse'}
             >
-              A5 (Theken-Display)
+              {lang === 'fr' ? 'A5 (Présentoir Comptoir)' : 'A5 (Theken-Display)'}
             </button>
           </div>
 

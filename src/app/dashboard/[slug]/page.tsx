@@ -300,8 +300,14 @@ export default function MerchantDashboardPage({ params }: { params: Promise<{ sl
       setCurrentMonthCustomers(newThisMonth);
 
       // Wochentag, Uhrzeit & Mitarbeiter Analyse
-      const weekdays = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
-      const weekMap = new Map([['Mo', 0], ['Di', 0], ['Mi', 0], ['Do', 0], ['Fr', 0], ['Sa', 0], ['So', 0]]);
+      const mLang = merchantData?.language || 'de';
+      const weekdays = mLang === 'fr'
+        ? ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam']
+        : ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+      const weekOrder = mLang === 'fr'
+        ? ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim']
+        : ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+      const weekMap = new Map(weekOrder.map(d => [d, 0]));
       
       const hourMap = new Map();
       for (let i = 8; i <= 22; i++) {
@@ -354,7 +360,9 @@ export default function MerchantDashboardPage({ params }: { params: Promise<{ sl
 
       // Aggregate monthly data for new customers
       const monthMap = new Map();
-      const months = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
+      const months = mLang === 'fr'
+        ? ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Août', 'Sep', 'Oct', 'Nov', 'Déc']
+        : ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
       
       const today = new Date();
       const last6Months: any[] = [];
@@ -428,21 +436,24 @@ export default function MerchantDashboardPage({ params }: { params: Promise<{ sl
 
   const exportToCSV = () => {
     if (customers.length === 0) return;
-    const header = ['Kunden-ID', 'Stempel', 'Registriert am', 'Wallet ID'];
-    const csvContent = [
-      header.join(','),
+    const isFr = (merchant?.language || lang) === 'fr';
+    const header = isFr
+      ? ['ID Client', 'Tampons', 'Inscrit le', 'ID Wallet']
+      : ['Kunden-ID', 'Stempel', 'Registriert am', 'Wallet ID'];
+    const csvContent = '\uFEFF' + [
+      header.join(';'),
       ...customers.map(c => [
         c.id, 
         c.points, 
-        new Date(c.created_at).toLocaleString('de-DE'), 
+        new Date(c.created_at).toLocaleString(isFr ? 'fr-FR' : 'de-DE'), 
         c.wallet_object_id || ''
-      ].join(','))
+      ].join(';'))
     ].join('\n');
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `kunden_export_${merchant?.name || slug}_${new Date().toISOString().split('T')[0]}.csv`;
+    a.download = `${isFr ? 'clients_export' : 'kunden_export'}_${merchant?.name || slug}_${new Date().toISOString().split('T')[0]}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -693,16 +704,17 @@ export default function MerchantDashboardPage({ params }: { params: Promise<{ sl
   };
 
   const exportCSV = () => {
-    const header = 'Kunden-ID,Stempel,Registriert';
+    const isFr = (merchant?.language || lang) === 'fr';
+    const header = isFr ? 'ID Client,Tampons,Inscrit le' : 'Kunden-ID,Stempel,Registriert';
     const rows = customers.map((c: any) =>
-      `"${c.wallet_object_id}",${c.points},"${new Date(c.created_at).toLocaleDateString('de-DE')}"`
+      `"${c.wallet_object_id}",${c.points},"${new Date(c.created_at).toLocaleDateString(isFr ? 'fr-FR' : 'de-DE')}"`
     );
-    const csv = [header, ...rows].join('\n');
+    const csv = '\uFEFF' + [header, ...rows].join('\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `kunden_${slug}_${new Date().toISOString().slice(0,10)}.csv`;
+    a.download = `${isFr ? 'clients' : 'kunden'}_${slug}_${new Date().toISOString().slice(0,10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -1216,7 +1228,7 @@ export default function MerchantDashboardPage({ params }: { params: Promise<{ sl
                                   {a.type === 'HIGH_AMOUNT' && ((t as any).anomalyHighAmount ? (t as any).anomalyHighAmount.replace('{amount}', a.amount) : <><span className="font-bold text-red-400">Verdächtige Aktivität:</span> Einem Kunden wurden +{a.amount} Stempel innerhalb weniger Minuten vergeben.</>)}
                                 </p>
                                 <div className="mt-1 flex flex-wrap gap-2 text-[10px] text-white/40">
-                                  <span className="bg-white/5 px-2 py-0.5 rounded">{(t as any).anomalyLastScan || 'Letzter Scan: '}{new Date(a.created_at).toLocaleString('de-DE')}</span>
+                                  <span className="bg-white/5 px-2 py-0.5 rounded">{(t as any).anomalyLastScan || 'Letzter Scan: '}{new Date(a.created_at).toLocaleString(lang === 'fr' ? 'fr-FR' : 'de-DE')}</span>
                                   {s && <span className="bg-white/5 px-2 py-0.5 rounded flex items-center gap-1"><Users size={10}/> {s.name} (PIN: {s.pin})</span>}
                                   {a.customer_id && <span className="bg-white/5 px-2 py-0.5 rounded flex items-center gap-1">👤 {(t as any).customer || 'Kunde'}: {a.customer_id.substring(0, 8)}</span>}
                                 </div>
@@ -1259,7 +1271,7 @@ export default function MerchantDashboardPage({ params }: { params: Promise<{ sl
                                   : t.rewardRedeemedText}
                             </span>
                           </p>
-                          <p className="text-[10px] text-white/30">{new Date(a.created_at).toLocaleString('de-DE')}</p>
+                          <p className="text-[10px] text-white/30">{new Date(a.created_at).toLocaleString(lang === 'fr' ? 'fr-FR' : 'de-DE')}</p>
                         </div>
                       </div>
                     ))}
@@ -1465,7 +1477,7 @@ export default function MerchantDashboardPage({ params }: { params: Promise<{ sl
                     <div key={msg.id} className="p-4 rounded-2xl bg-white/5 border border-white/10">
                       <div className="flex justify-between items-start mb-2">
                         <h3 className="font-bold text-white text-sm">{msg.header}</h3>
-                        <span className="text-[10px] text-white/40">{new Date(msg.created_at).toLocaleString('de-DE')}</span>
+                        <span className="text-[10px] text-white/40">{new Date(msg.created_at).toLocaleString(lang === 'fr' ? 'fr-FR' : 'de-DE')}</span>
                       </div>
                       <p className="text-sm text-white/70 whitespace-pre-wrap">{msg.body}</p>
                     </div>
@@ -1509,14 +1521,14 @@ export default function MerchantDashboardPage({ params }: { params: Promise<{ sl
                 <>
                   {merchant?.subscription_status === 'cancels_at_period_end' ? (
                     <p className="text-sm text-white/70 mb-6">
-                      {t.subscriptionIs} <span className="text-yellow-500 font-bold">{t.cancelled}</span>{t.activeUntil} <span className="font-bold text-white">{merchant.current_period_end ? new Date(merchant.current_period_end).toLocaleDateString('de-DE') : t.endOfBillingPeriod}</span>{t.reactivateAnytime}
+                      {t.subscriptionIs} <span className="text-yellow-500 font-bold">{t.cancelled}</span>{t.activeUntil} <span className="font-bold text-white">{merchant.current_period_end ? new Date(merchant.current_period_end).toLocaleDateString(lang === 'fr' ? 'fr-FR' : 'de-DE') : t.endOfBillingPeriod}</span>{t.reactivateAnytime}
                     </p>
                   ) : merchant?.stripe_subscription_id === 'manual_invoice' ? (
                     merchant?.current_period_end && new Date(merchant.current_period_end).getTime() < Date.now() ? (
                       <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/20 mb-6">
                         <p className="text-sm text-red-400 font-bold mb-1">
                           ⚠️ {merchant.language === 'fr' ? 'Abonnement expiré depuis le ' : 'Abonnement abgelaufen seit dem '}
-                          <span className="text-white underline">{new Date(merchant.current_period_end).toLocaleDateString('de-DE')}</span>
+                          <span className="text-white underline">{new Date(merchant.current_period_end).toLocaleDateString(lang === 'fr' ? 'fr-FR' : 'de-DE')}</span>
                         </p>
                         <p className="text-xs text-white/60">
                           {merchant.language === 'fr'
@@ -1526,7 +1538,7 @@ export default function MerchantDashboardPage({ params }: { params: Promise<{ sl
                       </div>
                     ) : (
                       <p className="text-sm text-white/70 mb-6">
-                        {t.subscriptionIs} <span className="text-green-500 font-bold">{t.active}</span> bis zum <span className="font-bold text-white">{merchant.current_period_end ? new Date(merchant.current_period_end).toLocaleDateString('de-DE') : t.endOfBillingPeriod}</span>{t.manualInvoiceBilling}
+                        {t.subscriptionIs} <span className="text-green-500 font-bold">{t.active}</span> {lang === 'fr' ? "jusqu'au" : 'bis zum'} <span className="font-bold text-white">{merchant.current_period_end ? new Date(merchant.current_period_end).toLocaleDateString(lang === 'fr' ? 'fr-FR' : 'de-DE') : t.endOfBillingPeriod}</span>{t.manualInvoiceBilling}
                       </p>
                     )
                   ) : (
@@ -2235,7 +2247,7 @@ export default function MerchantDashboardPage({ params }: { params: Promise<{ sl
                           {s.type === 'earn' ? `+${s.amount} Stempel` : s.type === 'correction' ? `${s.amount > 0 ? '+' : ''}${s.amount} Stempel` : t.rewardRedeemedIcon}
                         </p>
                         <div className="flex items-center justify-between mt-0.5">
-                          <p className="text-[10px] text-white/30">{new Date(s.created_at).toLocaleString('de-DE')}</p>
+                          <p className="text-[10px] text-white/30">{new Date(s.created_at).toLocaleString(lang === 'fr' ? 'fr-FR' : 'de-DE')}</p>
                           {s.staff_loyality?.name && (
                             <p className="text-[10px] text-white/50 font-medium">👤 {s.staff_loyality.name}</p>
                           )}

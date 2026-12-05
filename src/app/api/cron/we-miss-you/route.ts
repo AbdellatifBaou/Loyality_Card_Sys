@@ -18,7 +18,7 @@ export async function GET(req: Request) {
   // Fetch all customers (including points) from active merchants
   const { data: customers, error } = await db
     .from('customers_loyality')
-    .select('id, wallet_object_id, points, last_miss_you_sent_at, merchants_loyality!inner(name, is_active, push_settings)');
+    .select('id, wallet_object_id, points, last_miss_you_sent_at, merchants_loyality!inner(name, language, is_active, push_settings)');
 
   if (error) {
     console.error('Cron DB error:', error);
@@ -126,8 +126,9 @@ export async function GET(req: Request) {
     const merchant = customer.merchants_loyality as any;
     try {
       const push = merchant.push_settings || {};
-      const customHeader = push.miss_you_header || `Wir vermissen dich bei ${merchant.name}! 👋`;
-      const customBody = push.miss_you_body || 'Du warst schon länger nicht mehr da. Komm vorbei und zeige deine Karte — deine Stempel warten!';
+      const isFr = merchant.language === 'fr';
+      const customHeader = push.miss_you_header || (isFr ? `Vous nous manquez chez ${merchant.name} ! 👋` : `Wir vermissen dich bei ${merchant.name}! 👋`);
+      const customBody = push.miss_you_body || (isFr ? "Cela fait un moment que vous n'êtes pas venu. Passez nous voir et montrez votre carte — vos tampons vous attendent !" : 'Du warst schon länger nicht mehr da. Komm vorbei und zeige deine Karte — deine Stempel warten!');
 
       let notified = false;
 
