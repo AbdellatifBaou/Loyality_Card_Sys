@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { 
   X, Printer, Download, Smartphone, Award, 
-  Store, CheckCircle2, ChevronRight, MessageCircle, Layers, Palette, Hash
+  Store, CheckCircle2, ChevronRight, Layers, Palette, Hash
 } from 'lucide-react';
 
 interface TableStandModalProps {
@@ -43,16 +43,6 @@ export default function TableStandModal({ merchant, onClose, lang: defaultLang =
 
   const handlePrint = () => {
     window.print();
-  };
-
-  const handleShareWhatsApp = () => {
-    const text = lang === 'fr'
-      ? `Bonjour ! Voici le lien de la carte de fidélité digitale pour *${merchant?.name}* : ${joinUrl}`
-      : `Hallo! Hier ist der Link zur digitalen Treuekarte für *${merchant?.name}* : ${joinUrl}`;
-    
-    let phone = (merchant?.contact_phone || merchant?.push_settings?.contact_phone || '').replace(/[^0-9+]/g, '');
-    const url = phone ? `https://wa.me/${phone}?text=${encodeURIComponent(text)}` : `https://wa.me/?text=${encodeURIComponent(text)}`;
-    window.open(url, '_blank');
   };
 
   // Card Content Component to render on one or both sides (for tent fold)
@@ -359,17 +349,6 @@ export default function TableStandModal({ merchant, onClose, lang: defaultLang =
             >
               <Printer size={16} />
               <span>{lang === 'fr' ? 'Imprimer / PDF' : 'Drucken / Als PDF'}</span>
-            </button>
-
-            {/* WhatsApp Share */}
-            <button
-              type="button"
-              onClick={handleShareWhatsApp}
-              className="flex items-center gap-1.5 px-3 py-2 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-400 border border-emerald-500/30 rounded-xl text-xs font-bold transition-all"
-              title="Per WhatsApp senden"
-            >
-              <MessageCircle size={15} />
-              <span className="hidden sm:inline">WhatsApp</span>
             </button>
 
             {/* Close */}
