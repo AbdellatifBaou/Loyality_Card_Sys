@@ -87,7 +87,7 @@ export default function DashboardPage() {
   const [newMerchantPrice, setNewMerchantPrice] = useState('49');
   const [newMerchantSetupPrice, setNewMerchantSetupPrice] = useState('299');
   const [newMerchantLogo, setNewMerchantLogo] = useState('');
-  const [newMerchantSymbol, setNewMerchantSymbol] = useState('☕️');
+  const [newMerchantSymbol, setNewMerchantSymbol] = useState('⭐');
   const [newMerchantStampType, setNewMerchantStampType] = useState<'emoji' | 'logo'>('emoji');
   const [newMerchantStampLogo, setNewMerchantStampLogo] = useState('');
   const [newMerchantWalletLogo, setNewMerchantWalletLogo] = useState('');
@@ -114,7 +114,7 @@ export default function DashboardPage() {
   const [editMerchantColor, setEditMerchantColor] = useState('');
   const [editMerchantLogo, setEditMerchantLogo] = useState('');
   const [editMerchantWalletLogo, setEditMerchantWalletLogo] = useState('');
-  const [editMerchantStampSymbol, setEditMerchantStampSymbol] = useState('☕️');
+  const [editMerchantStampSymbol, setEditMerchantStampSymbol] = useState('⭐');
   const [editMerchantStampType, setEditMerchantStampType] = useState<'emoji' | 'logo'>('emoji');
   const [editMerchantStampLogo, setEditMerchantStampLogo] = useState('');
   const [editMerchantUseWalletLogo, setEditMerchantUseWalletLogo] = useState(true);
@@ -136,7 +136,7 @@ export default function DashboardPage() {
       setEditMerchantColor(editMerchant.primary_color || '#D4AF37');
       setEditMerchantLogo(editMerchant.logo_url || '');
       setEditMerchantWalletLogo(editMerchant.push_settings?.wallet_logo_url || editMerchant.wallet_logo_url || '');
-      setEditMerchantStampSymbol(editMerchant.stamp_symbol || '☕️');
+      setEditMerchantStampSymbol(editMerchant.stamp_symbol || '⭐');
       const customStampLogo = editMerchant.push_settings?.stamp_logo_url || editMerchant.stamp_logo_url || '';
       const useWalletLogo = editMerchant.push_settings?.use_wallet_logo_as_stamp !== undefined
         ? !!editMerchant.push_settings?.use_wallet_logo_as_stamp
@@ -3334,7 +3334,7 @@ export default function DashboardPage() {
                     setNewMerchantName('');
                     setNewMerchantLogo('');
                     setNewMerchantWalletLogo('');
-                    setNewMerchantSymbol('☕️');
+                    setNewMerchantSymbol('⭐');
                     setNewMerchantStampType('emoji');
                     setNewMerchantStampLogo('');
                     setNewMerchantUseWalletLogo(true);

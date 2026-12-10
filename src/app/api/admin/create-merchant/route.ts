@@ -77,7 +77,7 @@ export async function POST(req: Request) {
       name: name,
       slug: slug,
       primary_color: primaryColor,
-      stamp_symbol: stampSymbol || '☕️',
+      stamp_symbol: stampSymbol || '⭐',
       logo_url: finalLogoUrl,
       stamp_logo_url: finalStampLogo,
       is_active: false,

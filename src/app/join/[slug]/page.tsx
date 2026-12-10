@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Loader2, CheckCircle2, ArrowRight, MapPin, Star } from 'lucide-react';
+import { Loader2, CheckCircle2, ArrowRight, MapPin, Star, Gift } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { use } from 'react';
 
@@ -209,8 +209,8 @@ export default function DynamicJoinPage({ params }: { params: Promise<{ slug: st
             border: '1px solid #222'
           }}
         >
-          <div className="w-10 h-10 rounded-2xl flex items-center justify-center text-xl" style={{ background: `${primaryColor}1A`, border: `1px solid ${primaryColor}33` }}>
-            {merchant.stamp_symbol || '✨'}
+          <div className="w-10 h-10 rounded-2xl flex items-center justify-center" style={{ background: `${primaryColor}1A`, border: `1px solid ${primaryColor}33` }}>
+            <Gift size={20} style={{ color: primaryColor }} />
           </div>
           <div>
             <p className="font-bold text-white text-xs leading-snug">{rewardText}</p>
