@@ -2734,15 +2734,19 @@ export default function DashboardPage() {
       {editMerchant && (
         <div className="fixed inset-0 bg-black/80 flex items-start justify-center p-4 z-50 backdrop-blur-sm overflow-y-auto">
           <div className="bg-[#111111] border border-white/10 rounded-3xl p-8 max-w-md w-full my-8">
-            <h3 className="text-xl font-bold text-white mb-4">Händler bearbeiten</h3>
+            <h3 className="text-xl font-bold text-white mb-4">
+              {adminLang === 'fr' ? 'Modifier le commerçant' : 'Händler bearbeiten'}
+            </h3>
 
             {/* Händler-Links Schnellzugriff */}
             {editMerchant.slug && (
               <div className="mb-5 p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 space-y-2 text-xs">
-                <p className="text-white/50 text-[10px] uppercase tracking-widest font-bold">Händler-Links</p>
+                <p className="text-white/50 text-[10px] uppercase tracking-widest font-bold">
+                  {adminLang === 'fr' ? 'Liens du commerçant' : 'Händler-Links'}
+                </p>
                 {[
-                  { label: 'Join-Link', url: `https://treue.marketif.de/join/${editMerchant.slug}` },
-                  { label: 'Dashboard', url: `https://treue.marketif.de/dashboard/${editMerchant.slug}` },
+                  { label: adminLang === 'fr' ? "Lien d'adhésion (Join)" : 'Join-Link', url: `https://treue.marketif.de/join/${editMerchant.slug}` },
+                  { label: adminLang === 'fr' ? 'Tableau de bord' : 'Dashboard', url: `https://treue.marketif.de/dashboard/${editMerchant.slug}` },
                   { label: 'Scanner', url: `https://treue.marketif.de/${editMerchant.slug}` },
                 ].map((item) => (
                   <div key={item.label} className="flex items-center justify-between gap-2 bg-black/40 px-2.5 py-1.5 rounded-lg border border-white/5">
@@ -2757,7 +2761,7 @@ export default function DashboardPage() {
                         type="button"
                         onClick={() => copyMerchantLink(item.url, item.label)}
                         className="p-1.5 rounded-md bg-white/5 hover:bg-white/10 text-white/70 hover:text-white transition-colors"
-                        title={`${item.label} kopieren`}
+                        title={adminLang === 'fr' ? `Copier ${item.label}` : `${item.label} kopieren`}
                       >
                         <Copy size={12} />
                       </button>
@@ -2766,7 +2770,7 @@ export default function DashboardPage() {
                         target="_blank"
                         rel="noreferrer"
                         className="p-1.5 rounded-md bg-white/5 hover:bg-white/10 text-white/70 hover:text-white transition-colors"
-                        title={`${item.label} öffnen`}
+                        title={adminLang === 'fr' ? `Ouvrir ${item.label}` : `${item.label} öffnen`}
                       >
                         <ExternalLink size={12} />
                       </a>
@@ -2778,7 +2782,9 @@ export default function DashboardPage() {
 
             <div className="space-y-4">
               <div>
-                <label className="block text-white/60 text-xs uppercase tracking-widest mb-2 font-bold">Firmenname</label>
+                <label className="block text-white/60 text-xs uppercase tracking-widest mb-2 font-bold">
+                  {adminLang === 'fr' ? "Nom de l'entreprise" : 'Firmenname'}
+                </label>
                 <input
                   type="text"
                   value={editMerchantName}
@@ -2788,7 +2794,9 @@ export default function DashboardPage() {
               </div>
 
               <div>
-                <label className="block text-white/60 text-xs uppercase tracking-widest mb-2 font-bold">Hauptfarbe (HEX)</label>
+                <label className="block text-white/60 text-xs uppercase tracking-widest mb-2 font-bold">
+                  {adminLang === 'fr' ? 'Couleur principale (HEX)' : 'Hauptfarbe (HEX)'}
+                </label>
                 <div className="flex gap-2">
                   <input
                     type="color"
@@ -2853,10 +2861,12 @@ export default function DashboardPage() {
               {/* Haupt-Logo (Beitrittsseite / Web) */}
               <div>
                 <label className="block text-white/60 text-xs uppercase tracking-widest mb-1 font-bold">
-                  {t.merchantLogo || 'Haupt-Logo (Beitrittsseite / Web)'}
+                  {adminLang === 'fr' ? "Logo principal (Page d'adhésion / Web)" : 'Haupt-Logo (Beitrittsseite / Web)'}
                 </label>
                 <p className="text-[11px] text-white/40 mb-2">
-                  Vollständiges Logo mit Markenname & Text für die Treue-Beitrittsseite.
+                  {adminLang === 'fr'
+                    ? "Logo complet avec le nom de la marque pour la page d'adhésion."
+                    : 'Vollständiges Logo mit Markenname & Text für die Treue-Beitrittsseite.'}
                 </p>
                 <input 
                   type="file"
@@ -2908,9 +2918,9 @@ export default function DashboardPage() {
                       <div>
                         <p className="text-xs text-green-400 font-bold flex items-center gap-1.5">
                           <span className="w-2 h-2 rounded-full bg-green-400"></span>
-                          Haupt-Logo aktiv
+                          {adminLang === 'fr' ? 'Logo principal actif' : 'Haupt-Logo aktiv'}
                         </p>
-                        <p className="text-[10px] text-white/40">Beitrittsseite (/join/...)</p>
+                        <p className="text-[10px] text-white/40">{adminLang === 'fr' ? "Page d'adhésion (/join/...)" : 'Beitrittsseite (/join/...)'}</p>
                       </div>
                     </div>
                     <button
@@ -2918,7 +2928,7 @@ export default function DashboardPage() {
                       onClick={() => setEditMerchantLogo('')}
                       className="px-3 py-1.5 bg-red-500/10 hover:bg-red-500/20 text-red-400 text-xs font-bold rounded-lg border border-red-500/20 transition-all"
                     >
-                      Entfernen
+                      {adminLang === 'fr' ? 'Supprimer' : 'Entfernen'}
                     </button>
                   </div>
                 )}
@@ -2927,10 +2937,12 @@ export default function DashboardPage() {
               {/* Wallet-Icon (Google & Apple Wallet) */}
               <div>
                 <label className="block text-white/60 text-xs uppercase tracking-widest mb-1 font-bold">
-                  Wallet-Icon (Google & Apple Wallet)
+                  {adminLang === 'fr' ? 'Icône Wallet (Google & Apple Wallet)' : 'Wallet-Icon (Google & Apple Wallet)'}
                 </label>
                 <p className="text-[11px] text-white/40 mb-2">
-                  Symbol/Icon ohne Text für die runde Kartenanzeige in Google & Apple Wallet (z.B. nur der Würfel).
+                  {adminLang === 'fr'
+                    ? "Symbole/icône sans texte pour l'affichage circulaire dans Google & Apple Wallet."
+                    : 'Symbol/Icon ohne Text für die runde Kartenanzeige in Google & Apple Wallet (z.B. nur der Würfel).'}
                 </p>
                 <input 
                   type="file"
@@ -2982,9 +2994,11 @@ export default function DashboardPage() {
                       <div>
                         <p className="text-xs text-green-400 font-bold flex items-center gap-1.5">
                           <span className="w-2 h-2 rounded-full bg-green-400"></span>
-                          Wallet-Icon aktiv
+                          {adminLang === 'fr' ? 'Icône Wallet active' : 'Wallet-Icon aktiv'}
                         </p>
-                        <p className="text-[10px] text-white/40">Rundes Wallet-Badge & Stempel</p>
+                        <p className="text-[10px] text-white/40">
+                          {adminLang === 'fr' ? 'Badge Wallet circulaire & tampons' : 'Rundes Wallet-Badge & Stempel'}
+                        </p>
                       </div>
                     </div>
                     <button
@@ -2992,12 +3006,12 @@ export default function DashboardPage() {
                       onClick={() => setEditMerchantWalletLogo('')}
                       className="px-3 py-1.5 bg-red-500/10 hover:bg-red-500/20 text-red-400 text-xs font-bold rounded-lg border border-red-500/20 transition-all"
                     >
-                      Entfernen
+                      {adminLang === 'fr' ? 'Supprimer' : 'Entfernen'}
                     </button>
                   </div>
                 ) : (
                   <p className="text-[10px] text-white/30 mt-1.5 italic">
-                    Wenn leer, wird das Haupt-Logo verwendet.
+                    {adminLang === 'fr' ? 'Si vide, le logo principal sera utilisé.' : 'Wenn leer, wird das Haupt-Logo verwendet.'}
                   </p>
                 )}
               </div>
@@ -3041,25 +3055,31 @@ export default function DashboardPage() {
               </div>
 
               <div>
-                <label className="block text-white/60 text-xs uppercase tracking-widest mb-2 font-bold">Belohnungstext</label>
+                <label className="block text-white/60 text-xs uppercase tracking-widest mb-2 font-bold">
+                  {adminLang === 'fr' ? 'Texte de récompense' : 'Belohnungstext'}
+                </label>
                 <input
                   type="text"
                   value={editMerchantRewardText}
                   onChange={e => setEditMerchantRewardText(e.target.value)}
-                  placeholder="z.B. 10 Stempel = 1 GRATIS Döner"
+                  placeholder={adminLang === 'fr' ? 'ex. 10 tampons = 1 gratuit' : 'z.B. 10 Stempel = 1 GRATIS Döner'}
                   className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#D4AF37] transition-colors"
                 />
               </div>
 
               <div>
-                <label className="block text-white/60 text-xs uppercase tracking-widest mb-2 font-bold">Anzahl Stempel</label>
+                <label className="block text-white/60 text-xs uppercase tracking-widest mb-2 font-bold">
+                  {adminLang === 'fr' ? 'Nombre de tampons' : 'Anzahl Stempel'}
+                </label>
                 <select
                   value={editMerchantStampGoal}
                   onChange={e => setEditMerchantStampGoal(Number(e.target.value))}
                   className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#D4AF37] transition-colors"
                 >
                   {[3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14].map(num => (
-                    <option key={num} value={num} className="bg-[#111111]">{num} Stempel</option>
+                    <option key={num} value={num} className="bg-[#111111]">
+                      {num} {adminLang === 'fr' ? 'tampons' : 'Stempel'}
+                    </option>
                   ))}
                 </select>
               </div>
@@ -3067,7 +3087,7 @@ export default function DashboardPage() {
               {/* Stempel-Design */}
               <div className="bg-white/[0.02] border border-white/10 rounded-2xl p-4 space-y-3">
                 <label className="block text-white/60 text-xs uppercase tracking-widest font-bold">
-                  Stempel-Design
+                  {adminLang === 'fr' ? 'Design des tampons' : 'Stempel-Design'}
                 </label>
                 
                 {/* Mode Selector */}
@@ -3092,7 +3112,7 @@ export default function DashboardPage() {
                         : 'text-white/60 hover:text-white'
                     }`}
                   >
-                    <span>🖼️</span> Eigenes Logo / Icon
+                    <span>🖼️</span> {adminLang === 'fr' ? 'Logo / Icône perso' : 'Eigenes Logo / Icon'}
                   </button>
                 </div>
 
@@ -3140,7 +3160,7 @@ export default function DashboardPage() {
                         className="w-4 h-4 rounded text-[#D4AF37] focus:ring-[#D4AF37] bg-black/50 border-white/20"
                       />
                       <span className="text-xs text-white/90 font-medium">
-                        Wallet-Icon des Händlers als Stempel verwenden
+                        {adminLang === 'fr' ? "Utiliser l'icône Wallet du commerçant comme tampon" : 'Wallet-Icon des Händlers als Stempel verwenden'}
                       </span>
                     </label>
 
@@ -3148,7 +3168,9 @@ export default function DashboardPage() {
                     {!editMerchantUseWalletLogo && (
                       <div>
                         <label className="block text-[11px] text-white/50 mb-1.5">
-                          Eigenes Stempel-Icon hochladen (PNG transparent empfohlen):
+                          {adminLang === 'fr'
+                            ? 'Téléverser une icône de tampon (PNG transparent recommandé) :'
+                            : 'Eigenes Stempel-Icon hochladen (PNG transparent empfohlen):'}
                         </label>
                         <input
                           type="file"
@@ -3194,14 +3216,14 @@ export default function DashboardPage() {
                           <div className="mt-2 flex items-center justify-between bg-black/40 p-2 rounded-xl border border-white/5">
                             <span className="text-[11px] text-green-400 flex items-center gap-1.5">
                               <span className="w-1.5 h-1.5 rounded-full bg-green-400"></span>
-                              Eigenes Icon aktiv
+                              {adminLang === 'fr' ? 'Icône personnalisée active' : 'Eigenes Icon aktiv'}
                             </span>
                             <button
                               type="button"
                               onClick={() => setEditMerchantStampLogo('')}
                               className="text-[10px] text-red-400 hover:text-red-300"
                             >
-                              Löschen
+                              {adminLang === 'fr' ? 'Supprimer' : 'Löschen'}
                             </button>
                           </div>
                         )}
@@ -3213,7 +3235,7 @@ export default function DashboardPage() {
                 {/* Live Preview */}
                 <div className="pt-2 border-t border-white/5">
                   <span className="text-[10px] uppercase tracking-wider text-white/40 block mb-2 font-bold text-center">
-                    Live-Vorschau der Stempel
+                    {adminLang === 'fr' ? 'Aperçu en direct des tampons' : 'Live-Vorschau der Stempel'}
                   </span>
                   <div className="flex items-center justify-center gap-8 bg-black/40 rounded-xl p-3 border border-white/5">
                     {/* Ungestempelt */}
@@ -3235,7 +3257,9 @@ export default function DashboardPage() {
                           <span className="text-lg opacity-20">{editMerchantStampSymbol}</span>
                         )}
                       </div>
-                      <span className="text-[9px] text-white/40 font-medium">Ungestempelt</span>
+                      <span className="text-[9px] text-white/40 font-medium">
+                        {adminLang === 'fr' ? 'Non tamponné' : 'Ungestempelt'}
+                      </span>
                     </div>
 
                     {/* Gestempelt */}
@@ -3258,22 +3282,26 @@ export default function DashboardPage() {
                           <span className="text-lg">{editMerchantStampSymbol}</span>
                         )}
                       </div>
-                      <span className="text-[9px] text-[#D4AF37] font-bold">Gestempelt</span>
+                      <span className="text-[9px] text-[#D4AF37] font-bold">
+                        {adminLang === 'fr' ? 'Tamponné' : 'Gestempelt'}
+                      </span>
                     </div>
                   </div>
                 </div>
               </div>
 
               <div>
-                <label className="block text-white/60 text-xs uppercase tracking-widest mb-2 font-bold">Sprache</label>
+                <label className="block text-white/60 text-xs uppercase tracking-widest mb-2 font-bold">
+                  {adminLang === 'fr' ? 'Langue' : 'Sprache'}
+                </label>
                 <select
                   value={editMerchantLanguage}
                   onChange={e => setEditMerchantLanguage(e.target.value)}
                   className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#D4AF37] transition-colors"
                 >
-                  <option value="de" className="bg-[#111111]">Deutsch</option>
-                  <option value="en" className="bg-[#111111]">Englisch</option>
-                  <option value="fr" className="bg-[#111111]">Französisch</option>
+                  <option value="de" className="bg-[#111111]">{adminLang === 'fr' ? 'Allemand' : 'Deutsch'}</option>
+                  <option value="en" className="bg-[#111111]">{adminLang === 'fr' ? 'Anglais' : 'Englisch'}</option>
+                  <option value="fr" className="bg-[#111111]">{adminLang === 'fr' ? 'Français' : 'Französisch'}</option>
                 </select>
               </div>
 
@@ -3427,10 +3455,12 @@ export default function DashboardPage() {
                 {/* Haupt-Logo (Beitrittsseite / Web) */}
                 <div>
                   <label className="block text-xs font-medium text-white/70 mb-1">
-                    {t.merchantLogo || 'Haupt-Logo (Beitrittsseite / Web)'}
+                    {adminLang === 'fr' ? "Logo principal (Page d'adhésion / Web)" : 'Haupt-Logo (Beitrittsseite / Web)'}
                   </label>
                   <p className="text-[11px] text-white/40 mb-2">
-                    Vollständiges Logo mit Text für die Treue-Beitrittsseite (/join/...).
+                    {adminLang === 'fr'
+                      ? "Logo complet avec texte pour la page d'adhésion (/join/...)."
+                      : 'Vollständiges Logo mit Text für die Treue-Beitrittsseite (/join/...).'}
                   </p>
                   <input 
                     type="file"
@@ -3478,7 +3508,7 @@ export default function DashboardPage() {
                   {newMerchantLogo && (
                     <div className="mt-2 text-green-400 text-xs flex items-center">
                       <span className="w-2 h-2 rounded-full bg-green-400 mr-2"></span>
-                      Haupt-Logo erfolgreich geladen & optimiert
+                      {adminLang === 'fr' ? 'Logo principal chargé et optimisé' : 'Haupt-Logo erfolgreich geladen & optimiert'}
                     </div>
                   )}
                 </div>
@@ -3486,10 +3516,12 @@ export default function DashboardPage() {
                 {/* Wallet-Icon (Google & Apple Wallet) */}
                 <div>
                   <label className="block text-xs font-medium text-white/70 mb-1">
-                    Wallet-Icon (Google & Apple Wallet)
+                    {adminLang === 'fr' ? 'Icône Wallet (Google & Apple Wallet)' : 'Wallet-Icon (Google & Apple Wallet)'}
                   </label>
                   <p className="text-[11px] text-white/40 mb-2">
-                    Symbol/Icon ohne Text für die runde Kartenanzeige in Google & Apple Wallet (z.B. nur der Würfel).
+                    {adminLang === 'fr'
+                      ? "Symbole/icône sans texte pour l'affichage circulaire dans Google & Apple Wallet."
+                      : 'Symbol/Icon ohne Text für die runde Kartenanzeige in Google & Apple Wallet (z.B. nur der Würfel).'}
                   </p>
                   <input 
                     type="file"
@@ -3539,12 +3571,12 @@ export default function DashboardPage() {
                       <img src={newMerchantWalletLogo} alt="Wallet Icon Preview" className="w-10 h-10 rounded-full object-contain bg-black/50 p-1 border border-white/10 shadow" />
                       <div className="text-green-400 text-xs flex items-center">
                         <span className="w-2 h-2 rounded-full bg-green-400 mr-2"></span>
-                        Wallet-Icon aktiv
+                        {adminLang === 'fr' ? 'Icône Wallet active' : 'Wallet-Icon aktiv'}
                       </div>
                     </div>
                   ) : (
                     <p className="text-[10px] text-white/30 mt-1 italic">
-                      Wenn leer, wird das Haupt-Logo verwendet.
+                      {adminLang === 'fr' ? 'Si vide, le logo principal sera utilisé.' : 'Wenn leer, wird das Haupt-Logo verwendet.'}
                     </p>
                   )}
                 </div>
@@ -3577,7 +3609,7 @@ export default function DashboardPage() {
                           : 'text-white/60 hover:text-white'
                       }`}
                     >
-                      <span>🖼️</span> Eigenes Logo / Icon
+                      <span>🖼️</span> {adminLang === 'fr' ? 'Logo / Icône perso' : 'Eigenes Logo / Icon'}
                     </button>
                   </div>
 
@@ -3625,7 +3657,7 @@ export default function DashboardPage() {
                           className="w-4 h-4 rounded text-[#D4AF37] focus:ring-[#D4AF37] bg-black/50 border-white/20"
                         />
                         <span className="text-xs text-white/90 font-medium">
-                          Wallet-Icon des Händlers als Stempel verwenden
+                          {adminLang === 'fr' ? "Utiliser l'icône Wallet du commerçant comme tampon" : 'Wallet-Icon des Händlers als Stempel verwenden'}
                         </span>
                       </label>
 
@@ -3633,7 +3665,9 @@ export default function DashboardPage() {
                       {!newMerchantUseWalletLogo && (
                         <div>
                           <label className="block text-[11px] text-white/50 mb-1.5">
-                            Eigenes Stempel-Icon hochladen (PNG transparent empfohlen):
+                            {adminLang === 'fr'
+                              ? 'Téléverser une icône de tampon (PNG transparent recommandé) :'
+                              : 'Eigenes Stempel-Icon hochladen (PNG transparent empfohlen):'}
                           </label>
                           <input
                             type="file"
@@ -3679,14 +3713,14 @@ export default function DashboardPage() {
                             <div className="mt-2 flex items-center justify-between bg-black/40 p-2 rounded-xl border border-white/5">
                               <span className="text-[11px] text-green-400 flex items-center gap-1.5">
                                 <span className="w-1.5 h-1.5 rounded-full bg-green-400"></span>
-                                Eigenes Icon aktiv
+                                {adminLang === 'fr' ? 'Icône personnalisée active' : 'Eigenes Icon aktiv'}
                               </span>
                               <button
                                 type="button"
                                 onClick={() => setNewMerchantStampLogo('')}
                                 className="text-[10px] text-red-400 hover:text-red-300"
                               >
-                                Löschen
+                                {adminLang === 'fr' ? 'Supprimer' : 'Löschen'}
                               </button>
                             </div>
                           )}
@@ -3698,7 +3732,7 @@ export default function DashboardPage() {
                   {/* Live Preview */}
                   <div className="pt-2 border-t border-white/5">
                     <span className="text-[10px] uppercase tracking-wider text-white/40 block mb-2 font-bold text-center">
-                      Live-Vorschau der Stempel
+                      {adminLang === 'fr' ? 'Aperçu en direct des tampons' : 'Live-Vorschau der Stempel'}
                     </span>
                     <div className="flex items-center justify-center gap-8 bg-black/40 rounded-xl p-3 border border-white/5">
                       {/* Ungestempelt */}
@@ -3720,7 +3754,9 @@ export default function DashboardPage() {
                             <span className="text-lg opacity-20">{newMerchantSymbol}</span>
                           )}
                         </div>
-                        <span className="text-[9px] text-white/40 font-medium">Ungestempelt</span>
+                        <span className="text-[9px] text-white/40 font-medium">
+                          {adminLang === 'fr' ? 'Non tamponné' : 'Ungestempelt'}
+                        </span>
                       </div>
 
                       {/* Gestempelt */}
@@ -3743,7 +3779,9 @@ export default function DashboardPage() {
                             <span className="text-lg">{newMerchantSymbol}</span>
                           )}
                         </div>
-                        <span className="text-[9px] text-[#D4AF37] font-bold">Gestempelt</span>
+                        <span className="text-[9px] text-[#D4AF37] font-bold">
+                          {adminLang === 'fr' ? 'Tamponné' : 'Gestempelt'}
+                        </span>
                       </div>
                     </div>
                   </div>
