@@ -38,12 +38,19 @@ export async function GET(
           src: `/api/images/merchant/${encodeURIComponent(slug)}/logo.png`,
           sizes: '512x512',
           type: 'image/png',
-          purpose: 'any maskable',
+          purpose: 'any',
         },
         {
           src: '/icon-192x192.png',
           sizes: '192x192',
           type: 'image/png',
+          purpose: 'any',
+        },
+        {
+          src: '/icon-512x512.png',
+          sizes: '512x512',
+          type: 'image/png',
+          purpose: 'maskable',
         },
       ]
     : [
@@ -51,11 +58,19 @@ export async function GET(
           src: '/icon-192x192.png',
           sizes: '192x192',
           type: 'image/png',
+          purpose: 'any',
         },
         {
           src: '/icon-512x512.png',
           sizes: '512x512',
           type: 'image/png',
+          purpose: 'any',
+        },
+        {
+          src: '/icon-512x512.png',
+          sizes: '512x512',
+          type: 'image/png',
+          purpose: 'maskable',
         },
       ];
 
@@ -72,6 +87,7 @@ export async function GET(
     orientation: 'portrait',
     background_color: '#050505',
     theme_color: themeColor,
+    prefer_related_applications: false,
     icons,
   };
 
@@ -79,7 +95,7 @@ export async function GET(
     status: 200,
     headers: {
       'Content-Type': 'application/manifest+json; charset=utf-8',
-      'Cache-Control': 'no-cache, must-revalidate',
+      'Cache-Control': 'public, max-age=300',
     },
   });
 }
