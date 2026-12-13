@@ -59,8 +59,8 @@ export async function POST(req: Request) {
       if (isLocked) {
         const isFr = merchantData?.language === 'fr';
         const msg = isFr
-          ? 'Ce compte commerçant a été verrouillé après 5 tentatives infructueuses. Veuillez contacter Marketif (contact@marketif.net / WhatsApp: +212666979312) pour débloquer votre accès.'
-          : 'Dieser Händler-Account wurde nach 5 Fehlversuchen gesperrt. Bitte kontaktiere den Marketif Support (kontakt@marketif.de / WhatsApp / Tel: 012345789), um den Zugang freizuschalten.';
+          ? 'Ce compte commerçant a été verrouillé après 5 tentatives infructueuses. Veuillez contacter Marketif (contact@marketif.ma / WhatsApp: +212666979312) pour débloquer votre accès.'
+          : 'Dieser Händler-Account wurde nach 5 Fehlversuchen gesperrt. Bitte kontaktiere den Marketif Support (kontakt@marketif.de / WhatsApp: +4917641932492), um den Zugang freizuschalten.';
         return NextResponse.json({ error: msg, isLocked: true }, { status: 423 });
       }
     }
@@ -96,8 +96,8 @@ export async function POST(req: Request) {
             }).eq('id', mData.id);
 
             const lockMsg = isFr
-              ? 'Ce compte commerçant a été verrouillé après 5 tentatives infructueuses. Veuillez contacter Marketif (contact@marketif.net / WhatsApp: +212666979312) pour débloquer votre accès.'
-              : 'Dieser Händler-Account wurde nach 5 Fehlversuchen gesperrt. Bitte kontaktiere den Marketif Support (kontakt@marketif.de / WhatsApp / Tel: 012345789), um den Zugang freizuschalten.';
+              ? 'Ce compte commerçant a été verrouillé après 5 tentatives infructueuses. Veuillez contacter Marketif (contact@marketif.ma / WhatsApp: +212666979312) pour débloquer votre accès.'
+              : 'Dieser Händler-Account wurde nach 5 Fehlversuchen gesperrt. Bitte kontaktiere den Marketif Support (kontakt@marketif.de / WhatsApp: +4917641932492), um den Zugang freizuschalten.';
             return NextResponse.json({ error: lockMsg, isLocked: true }, { status: 423 });
           } else {
             await adminSupabase.from('merchants_loyality').update({

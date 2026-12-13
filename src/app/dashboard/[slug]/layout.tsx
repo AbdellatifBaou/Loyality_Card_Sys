@@ -44,6 +44,16 @@ export async function generateMetadata(
   return {
     title,
     description,
+    manifest: `/api/manifest/dashboard/${encodeURIComponent(slug)}`,
+    appleWebApp: {
+      capable: true,
+      title: merchant.name,
+      statusBarStyle: 'black-translucent',
+    },
+    icons: {
+      icon: logoUrl,
+      apple: logoUrl,
+    },
     openGraph: {
       title,
       description,

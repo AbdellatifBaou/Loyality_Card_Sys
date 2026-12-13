@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, use } from 'react';
-import { Users, Pizza, Gift, Activity, Bell, CreditCard, RefreshCw, Trash2, AlertTriangle, Lock, LogOut, UserPlus, Settings, Download, X, Edit3, Minus, Plus, Clock, BarChart2, BarChart3, Printer, Megaphone, Send, ExternalLink, Eye, EyeOff, CheckCircle, Save, Star, MessageCircle, Copy, Check } from 'lucide-react';
+import { Users, Pizza, Gift, Activity, Bell, CreditCard, RefreshCw, Trash2, AlertTriangle, Lock, LogOut, UserPlus, Settings, Download, X, Edit3, Minus, Plus, Clock, BarChart2, BarChart3, Printer, Megaphone, Send, ExternalLink, Eye, EyeOff, CheckCircle, Save, Star, MessageCircle, Copy, Check, Smartphone } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { PRICING } from '@/lib/pricing';
 import { MERCHANT_DICT } from '@/locales/merchant';
@@ -31,7 +31,7 @@ export default function MerchantDashboardPage({ params }: { params: Promise<{ sl
           setIsAccountLocked(true);
           setAuthError(data.language === 'fr' 
             ? 'Ce compte commerçant a été verrouillé après 5 tentatives infructueuses. Veuillez contacter Marketif (contact@marketif.net / WhatsApp: +212666979312) pour débloquer votre accès.'
-            : 'Dieser Händler-Account wurde nach 5 Fehlversuchen gesperrt. Bitte kontaktiere den Marketif Support (kontakt@marketif.de / WhatsApp / Tel: 012345789), um den Zugang freizuschalten.');
+            : 'Dieser Händler-Account wurde nach 5 Fehlversuchen gesperrt. Bitte kontaktiere den Marketif Support (kontakt@marketif.de / WhatsApp: +4917641932492), um den Zugang freizuschalten.');
         }
       } else {
         setNotFound(true);
@@ -101,6 +101,56 @@ export default function MerchantDashboardPage({ params }: { params: Promise<{ sl
   const [showOldPin, setShowOldPin] = useState(false);
   const [showNewPin, setShowNewPin] = useState(false);
   const [toastMessage, setToastMessage] = useState<{text: string, type: 'success' | 'error'} | null>(null);
+
+  // PWA Install State
+  const [deferredInstallPrompt, setDeferredInstallPrompt] = useState<any>(null);
+  const [isStandaloneApp, setIsStandaloneApp] = useState(false);
+  const [isIosDevice, setIsIosDevice] = useState(false);
+  const [showIosInstallTip, setShowIosInstallTip] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const standalone = window.matchMedia('(display-mode: standalone)').matches || (window.navigator as any).standalone === true;
+    setIsStandaloneApp(standalone);
+    const ua = window.navigator.userAgent.toLowerCase();
+    setIsIosDevice(/iphone|ipad|ipod/.test(ua));
+
+    const handleBeforeInstallPrompt = (e: any) => {
+      e.preventDefault();
+      setDeferredInstallPrompt(e);
+    };
+    const handleAppInstalled = () => {
+      setIsStandaloneApp(true);
+      setDeferredInstallPrompt(null);
+      setShowIosInstallTip(false);
+    };
+
+    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+    window.addEventListener('appinstalled', handleAppInstalled);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+      window.removeEventListener('appinstalled', handleAppInstalled);
+    };
+  }, []);
+
+  const handleInstallApp = async () => {
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      if (outcome === 'accepted') {
+        setDeferredInstallPrompt(null);
+      }
+    } else if (isIosDevice) {
+      setShowIosInstallTip(prev => !prev);
+    } else {
+      showToast(
+        lang === 'fr'
+          ? "Ouvrez le menu du navigateur et choisissez 'Installer l'application' ou 'Ajouter à l'écran d'accueil'."
+          : "Öffne das Browser-Menü und wähle 'App installieren' oder 'Zum Startbildschirm hinzufügen'.",
+        'success'
+      );
+    }
+  };
 
   const showToast = (text: string, type: 'success' | 'error' = 'success') => {
     setToastMessage({ text, type });
@@ -808,21 +858,21 @@ export default function MerchantDashboardPage({ params }: { params: Promise<{ sl
                           <MessageCircle size={15} /> WhatsApp Support (+212 666-979312)
                         </a>
                         <a 
-                          href={`mailto:contact@marketif.net?subject=${encodeURIComponent(`Compte commerçant verrouillé (${slug})`)}`}
+                          href={`mailto:contact@marketif.ma?subject=${encodeURIComponent(`Compte commerçant verrouillé (${slug})`)}`}
                           className="text-white/60 hover:text-white underline text-[11px]"
                         >
-                          contact@marketif.net
+                          contact@marketif.ma
                         </a>
                       </>
                     ) : (
                       <>
                         <a 
-                          href={`https://wa.me/4912345789?text=${encodeURIComponent(`Hallo Marketif Support, unser Händler-Account (${slug}) wurde nach 5 Fehlversuchen gesperrt. Bitte schicken Sie uns das Passwort / die PIN zum Entsperren.`)}`}
+                          href={`https://wa.me/4917641932492?text=${encodeURIComponent(`Hallo Marketif Support, unser Händler-Account (${slug}) wurde nach 5 Fehlversuchen gesperrt. Bitte schicken Sie uns das Passwort / die PIN zum Entsperren.`)}`}
                           target="_blank" 
                           rel="noreferrer"
                           className="w-full py-2.5 px-4 bg-[#25D366] hover:bg-[#20bd5a] text-black font-bold rounded-xl flex items-center justify-center gap-2 transition-all text-xs shadow-md"
                         >
-                          <MessageCircle size={15} /> WhatsApp Support (012345789)
+                          <MessageCircle size={15} /> WhatsApp Support (+49 176 41932492)
                         </a>
                         <a 
                           href={`mailto:kontakt@marketif.de?subject=${encodeURIComponent(`Händler-Account gesperrt (${slug})`)}`}
@@ -934,6 +984,17 @@ export default function MerchantDashboardPage({ params }: { params: Promise<{ sl
             </div>
           </div>
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            {!isStandaloneApp && (
+              <button
+                onClick={handleInstallApp}
+                className="px-3 py-2.5 sm:px-3.5 sm:py-3 rounded-xl border text-xs font-bold transition-all flex items-center gap-1.5 hover:opacity-90 active:scale-95"
+                style={{ borderColor: `${primaryColor}55`, backgroundColor: `${primaryColor}18`, color: primaryColor }}
+                title={lang === 'fr' ? "Installer le tableau de bord comme application" : "Dashboard als App installieren"}
+              >
+                <Smartphone size={17} />
+                <span className="hidden sm:inline">{lang === 'fr' ? "Installer l'app" : 'App'}</span>
+              </button>
+            )}
             <button 
               onClick={() => setShowTableStandModal(true)} 
               className="flex-1 sm:flex-none justify-center px-3 py-2.5 sm:px-3.5 sm:py-3 rounded-xl border border-white/10 bg-white/5 text-white/80 hover:bg-white/10 hover:text-white transition-all flex items-center gap-2" 
@@ -953,6 +1014,23 @@ export default function MerchantDashboardPage({ params }: { params: Promise<{ sl
             </button>
           </div>
         </header>
+
+        {/* iOS PWA Install Tip */}
+        {showIosInstallTip && !isStandaloneApp && (
+          <div className="p-3.5 sm:p-4 rounded-2xl border flex items-start justify-between gap-3 text-xs sm:text-sm" style={{ backgroundColor: `${primaryColor}12`, borderColor: `${primaryColor}40` }}>
+            <div className="flex items-start gap-2.5">
+              <Smartphone size={18} className="shrink-0 mt-0.5" style={{ color: primaryColor }} />
+              <p className="text-white/90 leading-relaxed">
+                {lang === 'fr'
+                  ? "Sur iPhone : appuyez sur le bouton Partager en bas de Safari, puis sur « Sur l'écran d'accueil » pour installer votre tableau de bord."
+                  : "Auf dem iPhone: Tippe unten in Safari auf das Teilen-Symbol und dann auf „Zum Home-Bildschirm“, um dein Dashboard als App zu installieren."}
+              </p>
+            </div>
+            <button onClick={() => setShowIosInstallTip(false)} className="text-white/40 hover:text-white shrink-0">
+              <X size={16} />
+            </button>
+          </div>
+        )}
 
         {/* Payment Warning Banner */}
         {merchant?.subscription_status === 'payment_failed' && (
@@ -1582,8 +1660,8 @@ export default function MerchantDashboardPage({ params }: { params: Promise<{ sl
                           {billingLoading ? <RefreshCw className="animate-spin" size={20} /> : <><CreditCard size={20} /> {t.reactivateSubscriptionPrefix} {merchant.custom_price}{t.perMonthSuffix}</>}
                         </button>
                       ) : (
-                        <a href="mailto:kontakt@marketif.de" className="inline-block w-full py-4 rounded-xl font-bold text-center text-black transition-all hover:scale-[1.02] active:scale-95" style={{ backgroundColor: primaryColor }}>
-                          Support kontaktieren
+                        <a href={lang === 'fr' ? 'mailto:contact@marketif.ma' : 'mailto:kontakt@marketif.de'} className="inline-block w-full py-4 rounded-xl font-bold text-center text-black transition-all hover:scale-[1.02] active:scale-95" style={{ backgroundColor: primaryColor }}>
+                          {lang === 'fr' ? 'Contacter le support' : 'Support kontaktieren'}
                         </a>
                       )}
                     </div>
@@ -1592,8 +1670,8 @@ export default function MerchantDashboardPage({ params }: { params: Promise<{ sl
                       <p className="text-sm text-white/70 mb-4">
                         {t.subCurrently} <span className="text-red-500 font-bold">{t.cancelled}</span>.
                       </p>
-                      <a href="mailto:kontakt@marketif.de" className="inline-block w-full py-4 rounded-xl font-bold text-center text-black transition-all hover:scale-[1.02] active:scale-95" style={{ backgroundColor: primaryColor }}>
-                        Support kontaktieren
+                      <a href={lang === 'fr' ? 'mailto:contact@marketif.ma' : 'mailto:kontakt@marketif.de'} className="inline-block w-full py-4 rounded-xl font-bold text-center text-black transition-all hover:scale-[1.02] active:scale-95" style={{ backgroundColor: primaryColor }}>
+                        {lang === 'fr' ? 'Contacter le support' : 'Support kontaktieren'}
                       </a>
                     </div>
                   ) : (
