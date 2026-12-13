@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 export default function LandingPage() {
   const router = useRouter();
   const [formState, setFormState] = useState<'idle'|'sending'|'sent'|'error'>('idle');
+  const [isRedirectingPwa, setIsRedirectingPwa] = useState(false);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
@@ -14,9 +15,21 @@ export default function LandingPage() {
     const isPwa = window.location.search.includes('source=pwa');
     if (isStandalone || isPwa) {
       const slug = localStorage.getItem('last_merchant_slug');
-      if (slug) router.replace(`/${slug}`);
+      if (slug) {
+        setIsRedirectingPwa(true);
+        router.replace(`/${slug}`);
+      }
     }
   }, [router]);
+
+  if (isRedirectingPwa) {
+    return (
+      <main className="min-h-screen flex flex-col items-center justify-center gap-4" style={{ background: '#050505' }}>
+        <div className="w-10 h-10 rounded-full border-2 border-white/15 border-t-[#D4AF37] animate-spin" />
+        <p className="text-xs text-white/40 tracking-widest uppercase">Wird geladen...</p>
+      </main>
+    );
+  }
 
   const handleSubmit = async () => {
     if (!name.trim() || !email.trim() || !message.trim()) return;

@@ -47,7 +47,7 @@ export async function generateMetadata(
     manifest: `/api/manifest/dashboard/${encodeURIComponent(slug)}`,
     appleWebApp: {
       capable: true,
-      title: merchant.name,
+      title: `${merchant.name.length > 8 ? merchant.name.slice(0, 8).trim() : merchant.name} Dash`,
       statusBarStyle: 'black-translucent',
     },
     icons: {

@@ -31,7 +31,7 @@ export async function GET(
     }
   } catch {}
 
-  const shortName = merchantName.length > 12 ? merchantName.slice(0, 12).trim() : merchantName;
+  const shortName = merchantName.length > 8 ? merchantName.slice(0, 8).trim() : merchantName;
   const icons = hasCustomLogo
     ? [
         {
@@ -60,8 +60,9 @@ export async function GET(
       ];
 
   const manifest = {
+    id: `/dashboard/${encodeURIComponent(slug)}`,
     name: `${merchantName} Dashboard`,
-    short_name: shortName,
+    short_name: `${shortName} Dash`,
     description: isFr
       ? `Gestion et statistiques pour ${merchantName}`
       : `Verwaltung & Statistiken für ${merchantName}`,
