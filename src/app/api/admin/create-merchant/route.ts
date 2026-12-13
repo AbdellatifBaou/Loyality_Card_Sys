@@ -50,8 +50,17 @@ export async function POST(req: Request) {
 
     const adminSupabase = getAdminSupabase();
 
-    // Generate slug from name
-    let slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+    // Generate URL-safe slug preserving German umlauts & French accents (e.g. Cafè -> cafe, Bäckerei -> baeckerei)
+    let slug = name
+      .toLowerCase()
+      .replace(/ä/g, 'ae')
+      .replace(/ö/g, 'oe')
+      .replace(/ü/g, 'ue')
+      .replace(/ß/g, 'ss')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/(^-|-$)/g, '');
     
     // Check if slug exists
     const { data: existing } = await adminSupabase.from('merchants_loyality').select('id').eq('slug', slug).maybeSingle();
