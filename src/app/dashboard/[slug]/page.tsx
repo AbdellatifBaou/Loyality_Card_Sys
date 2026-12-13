@@ -917,39 +917,39 @@ export default function MerchantDashboardPage({ params }: { params: Promise<{ sl
   }
 
   return (
-    <main className="min-h-screen p-6 md:p-8" style={{ background: '#050505' }}>
-      <div className="max-w-6xl mx-auto space-y-8 animate-fade-in">
+    <main className="min-h-screen p-3 sm:p-6 md:p-8" style={{ background: '#050505' }}>
+      <div className="max-w-6xl mx-auto space-y-5 sm:space-y-8 animate-fade-in">
         
         {/* Header */}
-        <header className="border-b border-white/10 pb-6 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <img src="/Marketif_LOGO_Symbol.png" alt="Marketif" className="h-9 w-auto" style={{ filter: 'brightness(0) invert(1)' }} />
-            <div>
-              <h1 className="text-2xl font-extrabold text-white tracking-tight">
+        <header className="border-b border-white/10 pb-4 sm:pb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
+          <div className="flex items-center gap-3 min-w-0">
+            <img src="/Marketif_LOGO_Symbol.png" alt="Marketif" className="h-8 sm:h-9 w-auto shrink-0" style={{ filter: 'brightness(0) invert(1)' }} />
+            <div className="min-w-0">
+              <h1 className="text-lg sm:text-2xl font-extrabold text-white tracking-tight truncate">
                 {merchant?.name || 'Händler'} <span style={{ color: primaryColor }}>{t.dashboard}</span>
               </h1>
-              <p className="text-white/50 mt-0.5 font-medium text-sm flex items-center gap-2">
-                <Settings size={14} /> {t.mgmtStats}
+              <p className="text-white/50 mt-0.5 font-medium text-xs sm:text-sm flex items-center gap-1.5 truncate">
+                <Settings size={13} className="shrink-0" /> <span className="truncate">{t.mgmtStats}</span>
               </p>
             </div>
           </div>
-          <div className="flex gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <button 
               onClick={() => setShowTableStandModal(true)} 
-              className="px-3.5 py-3 rounded-xl border border-white/10 bg-white/5 text-white/80 hover:bg-white/10 hover:text-white transition-all flex items-center gap-2" 
+              className="flex-1 sm:flex-none justify-center px-3 py-2.5 sm:px-3.5 sm:py-3 rounded-xl border border-white/10 bg-white/5 text-white/80 hover:bg-white/10 hover:text-white transition-all flex items-center gap-2" 
               title={lang === 'fr' ? "Chevalet de table & Présentoir QR" : "Tischaufsteller & Theken-Display drucken"}
             >
-              <Printer size={20} style={{ color: primaryColor }} />
-              <span className="hidden sm:inline text-xs font-bold text-white">{lang === 'fr' ? 'Présentoir' : 'Tischaufsteller'}</span>
+              <Printer size={18} style={{ color: primaryColor }} />
+              <span className="text-xs font-bold text-white">{lang === 'fr' ? 'Présentoir' : 'Aufsteller'}</span>
             </button>
-            <button onClick={exportCSV} className="p-3 rounded-xl border border-white/10 bg-white/5 text-white/60 hover:bg-white/10 transition-all" title="CSV Export">
-              <Download size={20} />
+            <button onClick={exportCSV} className="p-2.5 sm:p-3 rounded-xl border border-white/10 bg-white/5 text-white/60 hover:bg-white/10 transition-all" title={lang === 'fr' ? 'Export CSV' : 'CSV Export'}>
+              <Download size={18} />
             </button>
-            <button onClick={fetchData} disabled={loading} className="p-3 rounded-xl border border-white/10 bg-white/5 text-white/60 hover:bg-white/10 transition-all">
-              <RefreshCw size={20} className={loading ? 'animate-spin' : ''} />
+            <button onClick={fetchData} disabled={loading} className="p-2.5 sm:p-3 rounded-xl border border-white/10 bg-white/5 text-white/60 hover:bg-white/10 transition-all" title={lang === 'fr' ? 'Actualiser' : 'Aktualisieren'}>
+              <RefreshCw size={18} className={loading ? 'animate-spin' : ''} />
             </button>
-            <button onClick={() => { localStorage.removeItem(`auth_${slug}`); setIsAuthorized(false); }} className="p-3 rounded-xl border border-red-500/20 bg-red-500/5 text-red-500 hover:bg-red-500/10 transition-all">
-              <LogOut size={20} />
+            <button onClick={() => { localStorage.removeItem(`auth_${slug}`); setIsAuthorized(false); }} className="p-2.5 sm:p-3 rounded-xl border border-red-500/20 bg-red-500/5 text-red-500 hover:bg-red-500/10 transition-all" title={lang === 'fr' ? 'Déconnexion' : 'Abmelden'}>
+              <LogOut size={18} />
             </button>
           </div>
         </header>
@@ -993,42 +993,42 @@ export default function MerchantDashboardPage({ params }: { params: Promise<{ sl
             </div>
           )}
 
-        <div className="flex gap-4 border-b border-white/5 pb-1">
+        <div className="flex gap-1 sm:gap-4 border-b border-white/10 pb-1 overflow-x-auto -mx-3 px-3 sm:mx-0 sm:px-0">
           <button 
             onClick={() => setActiveTab('overview')}
             disabled={merchant?.is_active === false}
-            className={`pb-3 px-2 font-medium text-sm border-b-2 transition-all ${merchant?.is_active === false ? 'opacity-50 cursor-not-allowed border-transparent text-white/20' : 'border-transparent text-white/40 hover:text-white/70'}`}
+            className={`pb-3 px-2.5 sm:px-2 font-medium text-xs sm:text-sm border-b-2 transition-all whitespace-nowrap shrink-0 ${merchant?.is_active === false ? 'opacity-50 cursor-not-allowed border-transparent text-white/20' : 'border-transparent text-white/40 hover:text-white/70'}`}
             style={merchant?.is_active !== false ? { borderColor: activeTab === 'overview' ? primaryColor : 'transparent', color: activeTab === 'overview' ? primaryColor : undefined } : {}}
           >
-            <div className="flex items-center gap-2"><Activity size={16}/> {t.tabOverview}</div>
+            <div className="flex items-center gap-1.5 sm:gap-2"><Activity size={15}/> {t.tabOverview}</div>
           </button>
           <button 
             onClick={() => setActiveTab('analytics')}
             disabled={merchant?.is_active === false}
-            className={`pb-3 px-2 font-medium text-sm border-b-2 transition-all ${merchant?.is_active === false ? 'opacity-50 cursor-not-allowed border-transparent text-white/20' : 'border-transparent text-white/40 hover:text-white/70'}`}
+            className={`pb-3 px-2.5 sm:px-2 font-medium text-xs sm:text-sm border-b-2 transition-all whitespace-nowrap shrink-0 ${merchant?.is_active === false ? 'opacity-50 cursor-not-allowed border-transparent text-white/20' : 'border-transparent text-white/40 hover:text-white/70'}`}
             style={merchant?.is_active !== false ? { borderColor: activeTab === 'analytics' ? primaryColor : 'transparent', color: activeTab === 'analytics' ? primaryColor : undefined } : {}}
           >
-            <div className="flex items-center gap-2"><BarChart2 size={16}/> {t.tabAnalytics}</div>
+            <div className="flex items-center gap-1.5 sm:gap-2"><BarChart2 size={15}/> {t.tabAnalytics}</div>
           </button>
           <button 
             onClick={() => setActiveTab('marketing')}
             disabled={merchant?.is_active === false}
-            className={`pb-3 px-2 font-medium text-sm border-b-2 transition-all ${merchant?.is_active === false ? 'opacity-50 cursor-not-allowed border-transparent text-white/20' : 'border-transparent text-white/40 hover:text-white/70'}`}
+            className={`pb-3 px-2.5 sm:px-2 font-medium text-xs sm:text-sm border-b-2 transition-all whitespace-nowrap shrink-0 ${merchant?.is_active === false ? 'opacity-50 cursor-not-allowed border-transparent text-white/20' : 'border-transparent text-white/40 hover:text-white/70'}`}
             style={merchant?.is_active !== false ? { borderColor: activeTab === 'marketing' ? primaryColor : 'transparent', color: activeTab === 'marketing' ? primaryColor : undefined } : {}}
           >
-            <div className="flex items-center gap-2"><Megaphone size={16}/> {t.tabMarketing}</div>
+            <div className="flex items-center gap-1.5 sm:gap-2"><Megaphone size={15}/> {t.tabMarketing}</div>
           </button>
           <button 
             onClick={() => setActiveTab('billing')}
-            className={`pb-3 px-2 font-medium text-sm border-b-2 transition-all whitespace-nowrap ${'border-transparent text-white/40 hover:text-white/70'}`}
+            className={`pb-3 px-2.5 sm:px-2 font-medium text-xs sm:text-sm border-b-2 transition-all whitespace-nowrap shrink-0 ${'border-transparent text-white/40 hover:text-white/70'}`}
             style={{ borderColor: activeTab === 'billing' ? primaryColor : 'transparent', color: activeTab === 'billing' ? primaryColor : undefined }}
           >
-            <div className="flex items-center gap-2"><CreditCard size={16}/> {t.tabBilling}</div>
+            <div className="flex items-center gap-1.5 sm:gap-2"><CreditCard size={15}/> {t.tabBilling}</div>
           </button>
           <button
             onClick={() => setActiveTab('push')}
             disabled={merchant?.is_active === false}
-            className={`pb-3 px-2 font-medium text-sm border-b-2 transition-all whitespace-nowrap ${merchant?.is_active === false ? 'opacity-50 cursor-not-allowed border-transparent text-white/20' : 'border-transparent text-white/40 hover:text-white/70'}`}
+            className={`pb-3 px-2.5 sm:px-2 font-medium text-xs sm:text-sm border-b-2 transition-all whitespace-nowrap shrink-0 ${merchant?.is_active === false ? 'opacity-50 cursor-not-allowed border-transparent text-white/20' : 'border-transparent text-white/40 hover:text-white/70'}`}
             style={merchant?.is_active !== false ? { borderColor: activeTab === 'push' ? primaryColor : 'transparent', color: activeTab === 'push' ? primaryColor : undefined } : {}}
           >
             {t.tabPush}
@@ -1036,18 +1036,18 @@ export default function MerchantDashboardPage({ params }: { params: Promise<{ sl
           <button 
             onClick={() => setActiveTab('qrcodes')}
             disabled={merchant?.is_active === false}
-            className={`pb-3 px-2 font-medium text-sm border-b-2 transition-all whitespace-nowrap ${merchant?.is_active === false ? 'opacity-50 cursor-not-allowed border-transparent text-white/20' : 'border-transparent text-white/40 hover:text-white/70'}`}
+            className={`pb-3 px-2.5 sm:px-2 font-medium text-xs sm:text-sm border-b-2 transition-all whitespace-nowrap shrink-0 ${merchant?.is_active === false ? 'opacity-50 cursor-not-allowed border-transparent text-white/20' : 'border-transparent text-white/40 hover:text-white/70'}`}
             style={merchant?.is_active !== false ? { borderColor: activeTab === 'qrcodes' ? primaryColor : 'transparent', color: activeTab === 'qrcodes' ? primaryColor : undefined } : {}}
           >
-            <div className="flex items-center gap-2"><Download size={16}/> {t.tabQr}</div>
+            <div className="flex items-center gap-1.5 sm:gap-2"><Download size={15}/> {t.tabQr}</div>
           </button>
           <button 
             onClick={() => setActiveTab('security')}
             disabled={merchant?.is_active === false}
-            className={`pb-3 px-2 font-medium text-sm border-b-2 transition-all whitespace-nowrap ${merchant?.is_active === false ? 'opacity-50 cursor-not-allowed border-transparent text-white/20' : 'border-transparent text-white/40 hover:text-white/70'}`}
+            className={`pb-3 px-2.5 sm:px-2 font-medium text-xs sm:text-sm border-b-2 transition-all whitespace-nowrap shrink-0 ${merchant?.is_active === false ? 'opacity-50 cursor-not-allowed border-transparent text-white/20' : 'border-transparent text-white/40 hover:text-white/70'}`}
             style={merchant?.is_active !== false ? { borderColor: activeTab === 'security' ? primaryColor : 'transparent', color: activeTab === 'security' ? primaryColor : undefined } : {}}
           >
-            <div className="flex items-center gap-2"><Lock size={16}/> {t.tabSecurity}</div>
+            <div className="flex items-center gap-1.5 sm:gap-2"><Lock size={15}/> {t.tabSecurity}</div>
           </button>
         </div>
 
@@ -1061,64 +1061,64 @@ export default function MerchantDashboardPage({ params }: { params: Promise<{ sl
             {activeTab === 'overview' && (
               <>
                 {/* KPI Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-              <div className="p-6 rounded-3xl" style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.05)' }}>
-                <div className="flex items-center gap-4 mb-4">
-                  <div className="p-3 bg-blue-500/10 rounded-2xl border border-blue-500/20"><Users size={22} className="text-blue-500" /></div>
-                  <h2 className="text-white/60 font-medium text-sm">{t.activeCards}</h2>
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+              <div className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl" style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.05)' }}>
+                <div className="flex items-center gap-2.5 sm:gap-4 mb-2.5 sm:mb-4">
+                  <div className="p-2 sm:p-3 bg-blue-500/10 rounded-xl sm:rounded-2xl border border-blue-500/20 shrink-0"><Users size={18} className="text-blue-500 sm:w-[22px] sm:h-[22px]" /></div>
+                  <h2 className="text-white/60 font-medium text-xs sm:text-sm leading-tight">{t.activeCards}</h2>
                 </div>
-                <p className="text-4xl font-black text-white">{customerCount}</p>
+                <p className="text-2xl sm:text-4xl font-black text-white">{customerCount}</p>
               </div>
-              <div className="p-6 rounded-3xl" style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.05)' }}>
-                <div className="flex items-center gap-4 mb-4">
-                  <div className="p-3 bg-purple-500/10 rounded-2xl border border-purple-500/20"><UserPlus size={22} className="text-purple-500" /></div>
-                  <h2 className="text-white/60 font-medium text-sm">{t.customersThisMonth}</h2>
+              <div className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl" style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.05)' }}>
+                <div className="flex items-center gap-2.5 sm:gap-4 mb-2.5 sm:mb-4">
+                  <div className="p-2 sm:p-3 bg-purple-500/10 rounded-xl sm:rounded-2xl border border-purple-500/20 shrink-0"><UserPlus size={18} className="text-purple-500 sm:w-[22px] sm:h-[22px]" /></div>
+                  <h2 className="text-white/60 font-medium text-xs sm:text-sm leading-tight">{t.customersThisMonth}</h2>
                 </div>
-                <p className="text-4xl font-black text-white">{currentMonthCustomers}</p>
+                <p className="text-2xl sm:text-4xl font-black text-white">{currentMonthCustomers}</p>
               </div>
-              <div className="p-6 rounded-3xl" style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.05)' }}>
-                <div className="flex items-center gap-4 mb-4">
-                  <div className="p-3 bg-green-500/10 rounded-2xl border border-green-500/20"><Pizza size={22} className="text-green-500" /></div>
-                  <h2 className="text-white/60 font-medium text-sm">{t.stampsCollected}</h2>
+              <div className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl" style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.05)' }}>
+                <div className="flex items-center gap-2.5 sm:gap-4 mb-2.5 sm:mb-4">
+                  <div className="p-2 sm:p-3 bg-green-500/10 rounded-xl sm:rounded-2xl border border-green-500/20 shrink-0"><Pizza size={18} className="text-green-500 sm:w-[22px] sm:h-[22px]" /></div>
+                  <h2 className="text-white/60 font-medium text-xs sm:text-sm leading-tight">{t.stampsCollected}</h2>
                 </div>
-                <p className="text-4xl font-black text-white">{earnCount}</p>
+                <p className="text-2xl sm:text-4xl font-black text-white">{earnCount}</p>
               </div>
-              <div className="p-6 rounded-3xl" style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.05)' }}>
-                <div className="flex items-center gap-4 mb-4">
-                  <div className="p-3 rounded-2xl" style={{ background: `${primaryColor}1A`, border: `1px solid ${primaryColor}33` }}><Gift size={22} style={{ color: primaryColor }} /></div>
-                  <h2 className="text-white/60 font-medium text-sm">{t.rewardsGiven}</h2>
+              <div className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl" style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.05)' }}>
+                <div className="flex items-center gap-2.5 sm:gap-4 mb-2.5 sm:mb-4">
+                  <div className="p-2 sm:p-3 rounded-xl sm:rounded-2xl shrink-0" style={{ background: `${primaryColor}1A`, border: `1px solid ${primaryColor}33` }}><Gift size={18} style={{ color: primaryColor }} className="sm:w-[22px] sm:h-[22px]" /></div>
+                  <h2 className="text-white/60 font-medium text-xs sm:text-sm leading-tight">{t.rewardsGiven}</h2>
                 </div>
-                <p className="text-4xl font-black text-white">{redeemCount}</p>
+                <p className="text-2xl sm:text-4xl font-black text-white">{redeemCount}</p>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-8">
               {/* Left Column: Customers */}
-              <div className="lg:col-span-2 space-y-8">
-                <div className="rounded-3xl overflow-hidden" style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.05)' }}>
-                  <div className="p-6 border-b border-white/5 flex items-center gap-3">
-                    <CreditCard size={20} className="text-white/60" />
-                    <h2 className="text-lg font-bold text-white">{t.customerCards}</h2>
-                    <span className="ml-auto text-xs text-white/40 font-medium">{customerCount} {t.total}</span>
+              <div className="lg:col-span-2 space-y-5 sm:space-y-8">
+                <div className="rounded-2xl sm:rounded-3xl overflow-hidden" style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.05)' }}>
+                  <div className="p-4 sm:p-6 border-b border-white/5 flex items-center gap-3">
+                    <CreditCard size={18} className="text-white/60 shrink-0" />
+                    <h2 className="text-base sm:text-lg font-bold text-white">{t.customerCards}</h2>
+                    <span className="ml-auto text-xs text-white/40 font-medium whitespace-nowrap">{customerCount} {t.total}</span>
                   </div>
                   {/* Search & Export */}
-                  <div className="px-6 py-4 border-b border-white/5 flex gap-3">
+                  <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-white/5 flex flex-col sm:flex-row gap-2.5 sm:gap-3">
                     <input
                       type="text"
                       value={searchQuery}
                       onChange={e => setSearchQuery(e.target.value)}
                       placeholder={t.searchCustomerIdPlaceholder}
-                      className="flex-1 bg-black/40 border border-white/10 rounded-2xl px-4 py-3 text-sm text-white placeholder-white/20 outline-none focus:border-white/20 transition-all font-mono"
+                      className="flex-1 bg-black/40 border border-white/10 rounded-xl sm:rounded-2xl px-3.5 sm:px-4 py-2.5 sm:py-3 text-sm text-white placeholder-white/20 outline-none focus:border-white/20 transition-all font-mono"
                     />
                     <button
                       onClick={exportCSV}
-                      className="px-4 py-3 bg-white/5 border border-white/10 rounded-2xl text-white/80 text-sm font-medium hover:bg-white/10 transition-colors flex items-center gap-2"
+                      className="px-4 py-2.5 sm:py-3 bg-white/5 border border-white/10 rounded-xl sm:rounded-2xl text-white/80 text-sm font-medium hover:bg-white/10 transition-colors flex items-center justify-center gap-2 shrink-0"
                     >
                       <Download size={16} /> {t.exportCsv}
                     </button>
                   </div>
                   <div className="overflow-x-auto">
-                    <table className="w-full text-left border-collapse">
+                    <table className="w-full min-w-[420px] text-left border-collapse">
                       <thead>
                         <tr style={{ background: 'rgba(255,255,255,0.03)' }} className="text-white/50 text-xs uppercase tracking-wider">
                           <th className="p-4 font-medium">{t.customerId}</th>
@@ -2284,6 +2284,7 @@ export default function MerchantDashboardPage({ params }: { params: Promise<{ sl
       {showTableStandModal && merchant && (
         <TableStandModal
           merchant={merchant}
+          lang={lang === 'fr' ? 'fr' : 'de'}
           onClose={() => setShowTableStandModal(false)}
           lang={lang === 'fr' ? 'fr' : 'de'}
         />

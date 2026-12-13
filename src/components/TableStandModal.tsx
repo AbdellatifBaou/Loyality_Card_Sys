@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   X, Printer, Download, Smartphone, Award, 
   Store, CheckCircle2, ChevronRight, Layers, Palette, Hash
@@ -14,6 +14,10 @@ interface TableStandModalProps {
 
 export default function TableStandModal({ merchant, onClose, lang: defaultLang = 'de' }: TableStandModalProps) {
   const [lang, setLang] = useState<'de' | 'fr'>(merchant?.language === 'fr' ? 'fr' : (defaultLang === 'fr' ? 'fr' : 'de'));
+
+  useEffect(() => {
+    setLang(merchant?.language === 'fr' ? 'fr' : (defaultLang === 'fr' ? 'fr' : 'de'));
+  }, [merchant?.language, defaultLang]);
   
   // Customization state
   const [format, setFormat] = useState<'a6' | 'a5' | 'tent'>('tent'); // tent = A4 folded into 2-sided table tent
@@ -30,7 +34,7 @@ export default function TableStandModal({ merchant, onClose, lang: defaultLang =
 
   const welcomeBonus = merchant?.push_settings?.welcome_bonus || 0;
   const stampGoal = merchant?.stamp_goal || 9;
-  const rewardDesc = merchant?.reward_description || (lang === 'fr' ? 'Une belle surprise offerte !' : 'Eine tolle Überraschung!');
+  const rewardDesc = merchant?.reward_text || merchant?.reward_description || (lang === 'fr' ? 'Une belle surprise offerte !' : 'Eine tolle Überraschung!');
 
   const defaultHeadlineDe = 'Jetzt Treuekarte sichern!';
   const defaultHeadlineFr = 'Rejoignez notre Club Fidélité !';

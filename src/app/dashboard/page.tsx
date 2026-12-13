@@ -1124,7 +1124,7 @@ export default function DashboardPage() {
                       </span>
                       <div className="flex items-baseline justify-between">
                         <span className="text-2xl font-black text-white">{allMerchants.length}</span>
-                        <span className="text-[11px] text-white/40">Gesamt</span>
+                        <span className="text-[11px] text-white/40">{adminLang === 'fr' ? 'Total' : 'Gesamt'}</span>
                       </div>
                     </button>
 
@@ -1138,7 +1138,7 @@ export default function DashboardPage() {
                       </span>
                       <div className="flex items-baseline justify-between">
                         <span className="text-2xl font-black text-green-400">{countActivePaid}</span>
-                        <span className="text-[11px] text-green-400/60 font-semibold">Bezahlt</span>
+                        <span className="text-[11px] text-green-400/60 font-semibold">{adminLang === 'fr' ? 'Payé' : 'Bezahlt'}</span>
                       </div>
                     </button>
 
@@ -1153,7 +1153,9 @@ export default function DashboardPage() {
                       <div className="flex items-baseline justify-between">
                         <span className={`text-2xl font-black ${countOverdue > 0 ? 'text-red-400 animate-pulse' : 'text-white/40'}`}>{countOverdue}</span>
                         <span className={`text-[11px] font-bold ${countOverdue > 0 ? 'text-red-400' : 'text-white/40'}`}>
-                          {countOverdue > 0 ? 'Zahlung fällig!' : 'Alles bezahlt'}
+                          {countOverdue > 0
+                            ? (adminLang === 'fr' ? 'Paiement dû !' : 'Zahlung fällig!')
+                            : (adminLang === 'fr' ? 'Tout payé' : 'Alles bezahlt')}
                         </span>
                       </div>
                     </button>
@@ -1168,7 +1170,7 @@ export default function DashboardPage() {
                       </span>
                       <div className="flex items-baseline justify-between">
                         <span className="text-2xl font-black text-white/70">{countNoAbo}</span>
-                        <span className="text-[11px] text-white/40">Kein Abo</span>
+                        <span className="text-[11px] text-white/40">{adminLang === 'fr' ? 'Sans abo' : 'Kein Abo'}</span>
                       </div>
                     </button>
                   </div>
@@ -1496,7 +1498,7 @@ export default function DashboardPage() {
                                           <CreditCard size={12} className="text-green-400" /> {t.stripeAbo || 'Stripe Abo'}
                                         </span>
                                         <span className="text-[10px] font-bold text-green-400 flex items-center gap-1">
-                                          🟢 {t.statusActive || 'AKTIV'} (Automatisch)
+                                          🟢 {t.statusActive || 'AKTIV'} ({adminLang === 'fr' ? 'Automatique' : 'Automatisch'})
                                         </span>
                                       </>
                                     ) : isManual ? (
@@ -1509,7 +1511,7 @@ export default function DashboardPage() {
                                             ⚠️ {t.statusExpired || 'ABGELAUFEN'} ({dateFormatted})
                                           </span>
                                           <span className="text-[10px] text-red-400 font-bold">
-                                            fällig seit {daysDiff} Tagen
+                                            {adminLang === 'fr' ? `en retard de ${daysDiff} jours` : `fällig seit ${daysDiff} Tagen`}
                                           </span>
                                           <button
                                             onClick={() => setManualActivationMerchant(m)}
@@ -1524,29 +1526,31 @@ export default function DashboardPage() {
                                             <FileText size={12} className="text-green-400" /> {t.manualInvoice || 'Manuelle Rechnung'}
                                           </span>
                                           <span className="text-[10px] font-bold text-green-400">
-                                            🟢 {t.statusActive || 'AKTIV'} (bis {dateFormatted})
+                                            🟢 {t.statusActive || 'AKTIV'} ({adminLang === 'fr' ? "jusqu'au" : 'bis'} {dateFormatted})
                                           </span>
                                           <span className="text-[10px] text-white/40">
-                                            noch {daysDiff} Tage
+                                            {adminLang === 'fr' ? `encore ${daysDiff} jours` : `noch ${daysDiff} Tage`}
                                           </span>
                                         </div>
                                       )
                                     ) : (
                                       <div className="flex flex-col gap-1">
                                         <span className="text-xs font-bold text-white/50">{t.noAbo || 'Kein Abo'}</span>
-                                        <span className="text-[10px] font-bold text-white/30">⚪ Noch nie bezahlt</span>
+                                        <span className="text-[10px] font-bold text-white/30">
+                                          ⚪ {adminLang === 'fr' ? 'Jamais payé' : 'Noch nie bezahlt'}
+                                        </span>
                                         <button
                                           onClick={() => setManualActivationMerchant(m)}
                                           className="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-500/10 text-blue-400 hover:bg-blue-500/20 border border-blue-500/30 flex items-center gap-1 w-fit transition-all cursor-pointer mt-0.5"
                                         >
-                                          <Unlock size={10} /> Freischalten
+                                          <Unlock size={10} /> {adminLang === 'fr' ? 'Activer' : 'Freischalten'}
                                         </button>
                                       </div>
                                     )}
                                   </div>
                                 </td>
                                 <td className="p-4 text-white/50 text-xs">
-                                  {new Date(m.created_at).toLocaleDateString('de-DE')}
+                                  {new Date(m.created_at).toLocaleDateString(adminLang === 'fr' ? 'fr-FR' : 'de-DE')}
                                 </td>
                                 <td className="p-4 pr-6 text-right whitespace-nowrap min-w-[190px]">
                                   <div className="flex items-center justify-end gap-2">

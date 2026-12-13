@@ -25,12 +25,21 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Händler nicht gefunden' }, { status: 404 });
     }
 
-    // 2. Google Wallet (Class message across active + legacy classIds)
+    // 2. Google Wallet (Class message across active + historical + legacy classIds)
     const lang = merchantData.language || 'de';
     const classVer = merchantData.push_settings?.class_version || 'v3';
+    const classHistory: string[] = Array.isArray(merchantData.push_settings?.class_version_history)
+      ? merchantData.push_settings.class_version_history
+      : [];
     const baseClassId = `marketif_loyalty_${merchantData.slug}`;
     const candidateClassIds = Array.from(new Set([
       `${baseClassId}_${lang}_${classVer}`,
+      ...classHistory.flatMap(v => [
+        `${baseClassId}_${lang}_${v}`,
+        `${baseClassId}_de_${v}`,
+        `${baseClassId}_fr_${v}`,
+        `${baseClassId}_en_${v}`,
+      ]),
       `${baseClassId}_de_v3`,
       `${baseClassId}_fr_v3`,
       `${baseClassId}_en_v3`,

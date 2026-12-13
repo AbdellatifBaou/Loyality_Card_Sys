@@ -71,6 +71,10 @@ export async function POST(req: Request) {
 
     const prevClassVersion = currentPush.class_version || 'v3';
     const newClassVersion = `v_${Date.now().toString(36)}`;
+    const prevHistory: string[] = Array.isArray(currentPush.class_version_history)
+      ? currentPush.class_version_history
+      : [];
+    const classVersionHistory = Array.from(new Set([...prevHistory, prevClassVersion, 'v3', 'v2'])).slice(-12);
 
     const updatedPush = {
       ...currentPush,
@@ -85,6 +89,7 @@ export async function POST(req: Request) {
       use_wallet_logo_as_stamp: isUsingWalletLogoForStamp,
       use_main_logo_as_stamp: isUsingWalletLogoForStamp,
       class_version: newClassVersion,
+      class_version_history: classVersionHistory,
     };
 
     const updatePayload: any = {
@@ -140,31 +145,19 @@ export async function POST(req: Request) {
       const lang = fullMerchantData.language || 'de';
       const otherLang = lang === 'de' ? 'fr' : 'de';
 
-      // 1. Update Google Wallet Classes (create new classVersion if bumped, and patch existing ones)
-      if (newClassVersion !== prevClassVersion) {
-        try {
-          await createLoyaltyClass(`marketif_loyalty_${currentMerchant.slug}_${lang}_${newClassVersion}`, fullMerchantData);
-        } catch (newClsErr) {
-          console.warn('Failed to create new versioned Google Wallet class:', newClsErr);
-        }
+      // 1. Update Google Wallet Classes (create new classVersion and patch all historical versions)
+      try {
+        await createLoyaltyClass(`marketif_loyalty_${currentMerchant.slug}_${lang}_${newClassVersion}`, fullMerchantData);
+      } catch (newClsErr) {
+        console.warn('Failed to create new versioned Google Wallet class:', newClsErr);
       }
-      if (prevClassVersion && prevClassVersion !== 'v3' && prevClassVersion !== 'v2') {
-        try {
-          await updateLoyaltyClass(`marketif_loyalty_${currentMerchant.slug}_${lang}_${prevClassVersion}`, fullMerchantData);
-        } catch (_) {}
-      }
-      try {
-        await updateLoyaltyClass(`marketif_loyalty_${currentMerchant.slug}_${lang}_v3`, fullMerchantData);
-      } catch (_) {}
-      try {
-        await updateLoyaltyClass(`marketif_loyalty_${currentMerchant.slug}_${otherLang}_v3`, fullMerchantData);
-      } catch (_) {}
-      try {
-        await updateLoyaltyClass(`marketif_loyalty_${currentMerchant.slug}_${lang}_v2`, fullMerchantData);
-      } catch (_) {}
-      try {
-        await updateLoyaltyClass(`marketif_loyalty_${currentMerchant.slug}_${otherLang}_v2`, fullMerchantData);
-      } catch (_) {}
+      const versionsToPatch = Array.from(new Set([...classVersionHistory, 'v3', 'v2']));
+      await Promise.allSettled(
+        versionsToPatch.flatMap(ver => [
+          updateLoyaltyClass(`marketif_loyalty_${currentMerchant.slug}_${lang}_${ver}`, fullMerchantData).catch(() => {}),
+          updateLoyaltyClass(`marketif_loyalty_${currentMerchant.slug}_${otherLang}_${ver}`, fullMerchantData).catch(() => {}),
+        ])
+      );
       try {
         await updateLoyaltyClass(`marketif_loyalty_${currentMerchant.slug}_${lang}`, fullMerchantData);
       } catch (walletErr) {
