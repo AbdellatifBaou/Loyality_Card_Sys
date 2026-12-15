@@ -7,5 +7,6 @@ export async function GET(
   { params }: { params: Promise<{ slug: string }> }
 ) {
   const { slug } = await params;
-  return await serveMerchantLogo(slug);
+  const type = new URL(req.url).searchParams.get('type') === 'main' ? 'main' : 'wallet';
+  return await serveMerchantLogo(slug, type);
 }

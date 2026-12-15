@@ -31,7 +31,7 @@ export async function generateMetadata(
   
   // Use direct fallback icon if no logo exists to prevent WhatsApp 302 redirect issues
   const logoUrl = merchant.logo_url && merchant.logo_url.startsWith('data:image/')
-    ? `${appUrl}/api/images/merchant/${slug}/logo.png`
+    ? `${appUrl}/api/images/merchant/${slug}/logo.png?type=main&rev=${merchant.logo_url.length}`
     : `${appUrl}/icon-512x512.png`;
   
   const isFrench = merchant.language === 'fr';

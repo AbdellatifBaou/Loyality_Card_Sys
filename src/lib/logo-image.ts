@@ -12,7 +12,7 @@ import path from 'path';
  * Always returns status 200 with Content-Type: image/png (never 302 redirects)
  * so Google Wallet and Apple Wallet image crawlers can reliably cache it.
  */
-export async function serveMerchantLogo(slug: string | null) {
+export async function serveMerchantLogo(slug: string | null, type: 'wallet' | 'main' = 'wallet') {
   try {
     if (slug) {
       const supabase = createClient(
@@ -25,7 +25,9 @@ export async function serveMerchantLogo(slug: string | null) {
         .eq('slug', slug.toLowerCase())
         .maybeSingle();
 
-      const activeLogo = data?.push_settings?.wallet_logo_url || data?.logo_url;
+      const activeLogo = type === 'main'
+        ? (data?.logo_url || data?.push_settings?.wallet_logo_url)
+        : (data?.push_settings?.wallet_logo_url || data?.logo_url);
 
       if (activeLogo) {
         let inputBuffer: Buffer | null = null;
