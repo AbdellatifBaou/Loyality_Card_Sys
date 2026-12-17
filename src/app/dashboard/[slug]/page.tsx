@@ -249,7 +249,9 @@ export default function MerchantDashboardPage({ params }: { params: Promise<{ sl
       // FRAUD DETECTION / ANOMALY DETECTION
       const detectedAnomalies: any[] = [];
       if (earnStamps && cust) {
-        const stampsByCustomer = earnStamps.reduce((acc: any, curr: any) => {
+        const stampsByCustomer = earnStamps
+          .filter((s: any) => s.type === 'earn')
+          .reduce((acc: any, curr: any) => {
           if (!acc[curr.customer_id]) acc[curr.customer_id] = [];
           acc[curr.customer_id].push(curr);
           return acc;
@@ -336,7 +338,7 @@ export default function MerchantDashboardPage({ params }: { params: Promise<{ sl
         miss_you_body: currentPush.miss_you_body || (MERCHANT_DICT as any)[merchantData?.language || merchant?.language || 'de']?.defaultMissYouBody || 'Du warst schon länger nicht mehr da.'
       });
       setCustomerCount(cc || 0);
-      const totalEarnedStamps = (earnStamps || []).reduce((sum: number, s: any) => sum + (Number(s.amount) || 1), 0);
+      const totalEarnedStamps = Math.max(0, (earnStamps || []).reduce((sum: number, s: any) => sum + (Number(s.amount) || 0), 0));
       setEarnCount(totalEarnedStamps);
       setRedeemCount(redeemStamps?.length || 0);
       setRecentActivity(activity || []);
