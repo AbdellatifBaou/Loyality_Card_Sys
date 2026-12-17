@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, use } from 'react';
-import { Users, Pizza, Gift, Activity, Bell, CreditCard, RefreshCw, Trash2, AlertTriangle, Lock, LogOut, UserPlus, Settings, Download, X, Edit3, Minus, Plus, Clock, BarChart2, BarChart3, Printer, Megaphone, Send, ExternalLink, Eye, EyeOff, CheckCircle, Save, Star, MessageCircle, Copy, Check, Smartphone } from 'lucide-react';
+import { Users, Award, Gift, Activity, Bell, CreditCard, RefreshCw, Trash2, AlertTriangle, Lock, LogOut, UserPlus, Settings, Download, X, Edit3, Minus, Plus, Clock, BarChart2, BarChart3, Printer, Megaphone, Send, ExternalLink, Eye, EyeOff, CheckCircle, Save, Star, MessageCircle, Copy, Check, Smartphone } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { PRICING } from '@/lib/pricing';
 import { MERCHANT_DICT } from '@/locales/merchant';
@@ -209,6 +209,7 @@ export default function MerchantDashboardPage({ params }: { params: Promise<{ sl
     try {
       const response = await fetch('/api/admin/dashboard', {
         method: 'POST',
+        cache: 'no-store',
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${localStorage.getItem(`auth_${slug}`)}` },
         body: JSON.stringify({ slug, password: '2025' })
       });
@@ -335,7 +336,8 @@ export default function MerchantDashboardPage({ params }: { params: Promise<{ sl
         miss_you_body: currentPush.miss_you_body || (MERCHANT_DICT as any)[merchantData?.language || merchant?.language || 'de']?.defaultMissYouBody || 'Du warst schon länger nicht mehr da.'
       });
       setCustomerCount(cc || 0);
-      setEarnCount(earnStamps?.length || 0);
+      const totalEarnedStamps = (earnStamps || []).reduce((sum: number, s: any) => sum + (Number(s.amount) || 1), 0);
+      setEarnCount(totalEarnedStamps);
       setRedeemCount(redeemStamps?.length || 0);
       setRecentActivity(activity || []);
       setCustomers(cust || []);
@@ -475,6 +477,18 @@ export default function MerchantDashboardPage({ params }: { params: Promise<{ sl
 
   useEffect(() => {
     fetchData();
+    if (!isAuthorized) return;
+    const handleFocusOrVisible = () => {
+      if (document.visibilityState === 'visible') {
+        fetchData();
+      }
+    };
+    window.addEventListener('focus', handleFocusOrVisible);
+    document.addEventListener('visibilitychange', handleFocusOrVisible);
+    return () => {
+      window.removeEventListener('focus', handleFocusOrVisible);
+      document.removeEventListener('visibilitychange', handleFocusOrVisible);
+    };
   }, [isAuthorized, slug]);
 
   // Lock deactivated merchants to billing tab
@@ -743,6 +757,7 @@ export default function MerchantDashboardPage({ params }: { params: Promise<{ sl
       if (response.ok && result.success) {
         setCustomers(prev => prev.map(c => c.id === selectedCustomer.id ? { ...c, points: editPoints } : c));
         setSelectedCustomer((prev: any) => ({ ...prev, points: editPoints }));
+        fetchData();
       } else {
         showToast(((t as any).errUpdate || 'Fehler beim Aktualisieren: ') + (result.error || (t as any).errUnknown || 'Unbekannter Fehler'), 'error');
       }
@@ -1156,7 +1171,7 @@ export default function MerchantDashboardPage({ params }: { params: Promise<{ sl
               </div>
               <div className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl" style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.05)' }}>
                 <div className="flex items-center gap-2.5 sm:gap-4 mb-2.5 sm:mb-4">
-                  <div className="p-2 sm:p-3 bg-green-500/10 rounded-xl sm:rounded-2xl border border-green-500/20 shrink-0"><Pizza size={18} className="text-green-500 sm:w-[22px] sm:h-[22px]" /></div>
+                  <div className="p-2 sm:p-3 bg-green-500/10 rounded-xl sm:rounded-2xl border border-green-500/20 shrink-0"><Award size={18} className="text-green-500 sm:w-[22px] sm:h-[22px]" /></div>
                   <h2 className="text-white/60 font-medium text-xs sm:text-sm leading-tight">{t.stampsCollected}</h2>
                 </div>
                 <p className="text-2xl sm:text-4xl font-black text-white">{earnCount}</p>
