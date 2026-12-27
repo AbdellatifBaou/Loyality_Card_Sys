@@ -18,6 +18,7 @@ const DICT = {
     addToGoogleWallet: "In Google Wallet speichern",
     orChooseOther: "Anderes Wallet wählen",
     defaultReward: "10 Stempel = 1 GRATIS Belohnung",
+    heroSubtitle: "Sichere dir jetzt deine digitale Treuekarte direkt in deinem Wallet — kostenlos & ohne App-Download.",
   },
   en: {
     merchantNotFound: "Merchant not found.",
@@ -31,6 +32,7 @@ const DICT = {
     addToGoogleWallet: "Save to Google Wallet",
     orChooseOther: "Choose other wallet",
     defaultReward: "10 stamps = 1 FREE reward",
+    heroSubtitle: "Get your digital loyalty card directly in your Wallet — free & with no app download required.",
   },
   fr: {
     merchantNotFound: "Commerçant non trouvé.",
@@ -44,6 +46,7 @@ const DICT = {
     addToGoogleWallet: "Enregistrer dans Google Wallet",
     orChooseOther: "Choisir un autre portefeuille",
     defaultReward: "10 tampons = 1 récompense GRATUITE",
+    heroSubtitle: "Ajoutez votre carte de fidélité numérique directement dans votre Wallet — gratuit et sans application.",
   }
 };
 
@@ -197,6 +200,10 @@ export default function DynamicJoinPage({ params }: { params: Promise<{ slug: st
               <span>{address}</span>
             </div>
           )}
+
+          <p className="text-sm text-white/55 max-w-sm mx-auto mt-5 leading-relaxed font-medium">
+            {t.heroSubtitle}
+          </p>
         </div>
       </div>
 
