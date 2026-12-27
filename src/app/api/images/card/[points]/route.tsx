@@ -19,6 +19,7 @@ export async function GET(
     let stampGoal = 9;
     let heroImage: string | null = null;
     let stampLogo: string | null = null;
+    let stampLogoFill = false;
 
     if (merchantSlug) {
       // Use service role key to avoid RLS / Anon key edge case issues
@@ -43,6 +44,7 @@ export async function GET(
       const mainLogo = data?.logo_url;
       const customStamp = data?.push_settings?.stamp_logo_url || (data as any)?.stamp_logo_url;
       stampLogo = useWalletLogo ? (walletIcon || mainLogo) : (customStamp || null);
+      stampLogoFill = !!data?.push_settings?.stamp_logo_fill;
     }
 
     const validPoints = isNaN(points) ? 0 : Math.max(0, Math.min(stampGoal, points));
@@ -68,6 +70,7 @@ export async function GET(
 
     const circle = (idx: number) => {
       const stamped = idx < validPoints;
+      const isFill = !!(stampLogo && stampLogoFill);
       return (
         <div
           key={idx}
@@ -75,13 +78,16 @@ export async function GET(
             width: `${SIZE}px`,
             height: `${SIZE}px`,
             borderRadius: '50%',
+            overflow: 'hidden',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             flexShrink: 0,
-            background: stamped
-              ? `radial-gradient(circle at 35% 28%, ${GOLD_LIGHT}, ${GOLD}, #5C3D08)`
-              : `rgba(${rgb},0.07)`,
+            background: isFill
+              ? (stamped ? '#000000' : `rgba(${rgb},0.07)`)
+              : (stamped
+                ? `radial-gradient(circle at 35% 28%, ${GOLD_LIGHT}, ${GOLD}, #5C3D08)`
+                : `rgba(${rgb},0.07)`),
             border: stamped
               ? `4px solid ${GOLD_LIGHT}`
               : `3px solid ${GOLD_DIM}`,
@@ -94,13 +100,16 @@ export async function GET(
             <img
               src={stampLogo}
               style={{
-                width: `${Math.round(SIZE * 0.65)}px`,
-                height: `${Math.round(SIZE * 0.65)}px`,
-                objectFit: 'contain',
+                width: isFill ? `${SIZE}px` : `${Math.round(SIZE * 0.65)}px`,
+                height: isFill ? `${SIZE}px` : `${Math.round(SIZE * 0.65)}px`,
+                borderRadius: isFill ? '50%' : '0px',
+                objectFit: isFill ? 'cover' : 'contain',
                 opacity: stamped ? 1 : 0.25,
-                filter: stamped
-                  ? `drop-shadow(0 0 10px rgba(${rgb}, 0.85)) drop-shadow(0 0 4px rgba(255, 255, 255, 0.6))`
-                  : 'grayscale(100%)',
+                filter: isFill
+                  ? (stamped ? 'none' : 'grayscale(100%)')
+                  : (stamped
+                    ? `drop-shadow(0 0 10px rgba(${rgb}, 0.85)) drop-shadow(0 0 4px rgba(255, 255, 255, 0.6))`
+                    : 'grayscale(100%)'),
               }}
             />
           ) : stamped ? (

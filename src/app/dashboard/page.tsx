@@ -92,6 +92,7 @@ export default function DashboardPage() {
   const [newMerchantStampLogo, setNewMerchantStampLogo] = useState('');
   const [newMerchantWalletLogo, setNewMerchantWalletLogo] = useState('');
   const [newMerchantUseWalletLogo, setNewMerchantUseWalletLogo] = useState(true);
+  const [newMerchantStampLogoFill, setNewMerchantStampLogoFill] = useState(false);
   const [newMerchantLanguage, setNewMerchantLanguage] = useState('de');
   const [newMerchantStampGoal, setNewMerchantStampGoal] = useState<number>(9);
   const [newMerchantRewardText, setNewMerchantRewardText] = useState('');
@@ -118,6 +119,7 @@ export default function DashboardPage() {
   const [editMerchantStampType, setEditMerchantStampType] = useState<'emoji' | 'logo'>('emoji');
   const [editMerchantStampLogo, setEditMerchantStampLogo] = useState('');
   const [editMerchantUseWalletLogo, setEditMerchantUseWalletLogo] = useState(true);
+  const [editMerchantStampLogoFill, setEditMerchantStampLogoFill] = useState(false);
   const [editMerchantRewardText, setEditMerchantRewardText] = useState('');
   const [editMerchantStampGoal, setEditMerchantStampGoal] = useState<number>(9);
   const [editMerchantLanguage, setEditMerchantLanguage] = useState('de');
@@ -142,6 +144,7 @@ export default function DashboardPage() {
         ? !!editMerchant.push_settings?.use_wallet_logo_as_stamp
         : (editMerchant.push_settings?.use_main_logo_as_stamp !== undefined ? !!editMerchant.push_settings?.use_main_logo_as_stamp : true);
       setEditMerchantUseWalletLogo(useWalletLogo);
+      setEditMerchantStampLogoFill(!!editMerchant.push_settings?.stamp_logo_fill);
       setEditMerchantStampLogo(customStampLogo);
       setEditMerchantStampType(useWalletLogo || customStampLogo ? 'logo' : 'emoji');
       setEditMerchantRewardText(editMerchant.reward_text || '');
@@ -206,6 +209,7 @@ export default function DashboardPage() {
           stampSymbol: editMerchantStampSymbol,
           stampLogoUrl: editMerchantStampType === 'logo' && !editMerchantUseWalletLogo ? editMerchantStampLogo : null,
           useWalletLogoAsStamp: editMerchantStampType === 'logo' && editMerchantUseWalletLogo,
+          stampLogoFill: editMerchantStampType === 'logo' && editMerchantStampLogoFill,
           rewardText: editMerchantRewardText,
           stampGoal: editMerchantStampGoal,
           language: editMerchantLanguage,
@@ -256,6 +260,7 @@ export default function DashboardPage() {
                 wallet_logo_url: editMerchantWalletLogo,
                 stamp_logo_url: editMerchantStampType === 'logo' && !editMerchantUseWalletLogo ? editMerchantStampLogo : null,
                 use_wallet_logo_as_stamp: editMerchantStampType === 'logo' && editMerchantUseWalletLogo,
+                stamp_logo_fill: editMerchantStampType === 'logo' && editMerchantStampLogoFill,
               }
             };
           }
@@ -715,6 +720,7 @@ export default function DashboardPage() {
           stampSymbol: newMerchantSymbol, 
           stampLogoUrl: newMerchantStampType === 'logo' && !newMerchantUseWalletLogo ? newMerchantStampLogo : null,
           useWalletLogoAsStamp: newMerchantStampType === 'logo' && newMerchantUseWalletLogo,
+          stampLogoFill: newMerchantStampType === 'logo' && newMerchantStampLogoFill,
           language: newMerchantLanguage, 
           packageType: newMerchantPackage, 
           customPrice: newMerchantPackage === 'custom' ? parseFloat(newMerchantPrice) : null, 
@@ -3168,6 +3174,21 @@ export default function DashboardPage() {
                       </span>
                     </label>
 
+                    {/* Checkbox: Fill full stamp circle */}
+                    <label className="flex items-center gap-2.5 cursor-pointer bg-white/5 p-2.5 rounded-xl border border-white/5 hover:bg-white/[0.08] transition-colors">
+                      <input
+                        type="checkbox"
+                        checked={editMerchantStampLogoFill}
+                        onChange={(e) => setEditMerchantStampLogoFill(e.target.checked)}
+                        className="w-4 h-4 rounded text-[#D4AF37] focus:ring-[#D4AF37] bg-black/50 border-white/20"
+                      />
+                      <span className="text-xs text-white/90 font-medium">
+                        {adminLang === 'fr'
+                          ? "Remplir tout le cercle avec l'image (avec arrière-plan)"
+                          : 'Kreis komplett mit Bild ausfüllen (inkl. eigenem Hintergrund)'}
+                      </span>
+                    </label>
+
                     {/* Or upload custom stamp icon */}
                     {!editMerchantUseWalletLogo && (
                       <div>
@@ -3255,7 +3276,7 @@ export default function DashboardPage() {
                           <img 
                             src={editMerchantUseWalletLogo ? (editMerchantWalletLogo || editMerchantLogo) : editMerchantStampLogo} 
                             alt="Stamp uncollected" 
-                            className="w-7 h-7 object-contain opacity-25 grayscale"
+                            className={editMerchantStampLogoFill ? "w-full h-full object-cover rounded-full opacity-25 grayscale" : "w-7 h-7 object-contain opacity-25 grayscale"}
                           />
                         ) : (
                           <span className="text-lg opacity-20">{editMerchantStampSymbol}</span>
@@ -3271,7 +3292,9 @@ export default function DashboardPage() {
                       <div 
                         className="w-11 h-11 rounded-full flex items-center justify-center relative overflow-hidden shadow-md"
                         style={{
-                          background: `radial-gradient(circle at 35% 28%, ${editMerchantColor || '#D4AF37'}, ${editMerchantColor || '#D4AF37'}, #5C3D08)`,
+                          background: editMerchantStampLogoFill
+                            ? '#000000'
+                            : `radial-gradient(circle at 35% 28%, ${editMerchantColor || '#D4AF37'}, ${editMerchantColor || '#D4AF37'}, #5C3D08)`,
                           border: `2px solid ${editMerchantColor || '#D4AF37'}`,
                           boxShadow: `0 0 12px rgba(212,175,55,0.5)`,
                         }}
@@ -3280,7 +3303,7 @@ export default function DashboardPage() {
                           <img 
                             src={editMerchantUseWalletLogo ? (editMerchantWalletLogo || editMerchantLogo) : editMerchantStampLogo} 
                             alt="Stamp collected" 
-                            className="w-7 h-7 object-contain drop-shadow"
+                            className={editMerchantStampLogoFill ? "w-full h-full object-cover rounded-full" : "w-7 h-7 object-contain drop-shadow"}
                           />
                         ) : (
                           <span className="text-lg">{editMerchantStampSymbol}</span>
@@ -3370,6 +3393,7 @@ export default function DashboardPage() {
                     setNewMerchantStampType('emoji');
                     setNewMerchantStampLogo('');
                     setNewMerchantUseWalletLogo(true);
+                    setNewMerchantStampLogoFill(false);
                     setNewMerchantContactName('');
                     setNewMerchantContactPhone('');
                     setNewMerchantContactEmail('');
@@ -3665,6 +3689,21 @@ export default function DashboardPage() {
                         </span>
                       </label>
 
+                      {/* Checkbox: Fill full stamp circle */}
+                      <label className="flex items-center gap-2.5 cursor-pointer bg-white/5 p-2.5 rounded-xl border border-white/5 hover:bg-white/[0.08] transition-colors">
+                        <input
+                          type="checkbox"
+                          checked={newMerchantStampLogoFill}
+                          onChange={(e) => setNewMerchantStampLogoFill(e.target.checked)}
+                          className="w-4 h-4 rounded text-[#D4AF37] focus:ring-[#D4AF37] bg-black/50 border-white/20"
+                        />
+                        <span className="text-xs text-white/90 font-medium">
+                          {adminLang === 'fr'
+                            ? "Remplir tout le cercle avec l'image (avec arrière-plan)"
+                            : 'Kreis komplett mit Bild ausfüllen (inkl. eigenem Hintergrund)'}
+                        </span>
+                      </label>
+
                       {/* Or upload custom stamp icon */}
                       {!newMerchantUseWalletLogo && (
                         <div>
@@ -3752,7 +3791,7 @@ export default function DashboardPage() {
                             <img 
                               src={newMerchantUseWalletLogo ? (newMerchantWalletLogo || newMerchantLogo) : newMerchantStampLogo} 
                               alt="Stamp uncollected" 
-                              className="w-7 h-7 object-contain opacity-25 grayscale"
+                              className={newMerchantStampLogoFill ? "w-full h-full object-cover rounded-full opacity-25 grayscale" : "w-7 h-7 object-contain opacity-25 grayscale"}
                             />
                           ) : (
                             <span className="text-lg opacity-20">{newMerchantSymbol}</span>
@@ -3768,7 +3807,9 @@ export default function DashboardPage() {
                         <div 
                           className="w-11 h-11 rounded-full flex items-center justify-center relative overflow-hidden shadow-md"
                           style={{
-                            background: `radial-gradient(circle at 35% 28%, ${newMerchantColor || '#D4AF37'}, ${newMerchantColor || '#D4AF37'}, #5C3D08)`,
+                            background: newMerchantStampLogoFill
+                              ? '#000000'
+                              : `radial-gradient(circle at 35% 28%, ${newMerchantColor || '#D4AF37'}, ${newMerchantColor || '#D4AF37'}, #5C3D08)`,
                             border: `2px solid ${newMerchantColor || '#D4AF37'}`,
                             boxShadow: `0 0 12px rgba(212,175,55,0.5)`,
                           }}
@@ -3777,7 +3818,7 @@ export default function DashboardPage() {
                             <img 
                               src={newMerchantUseWalletLogo ? (newMerchantWalletLogo || newMerchantLogo) : newMerchantStampLogo} 
                               alt="Stamp collected" 
-                              className="w-7 h-7 object-contain drop-shadow"
+                              className={newMerchantStampLogoFill ? "w-full h-full object-cover rounded-full" : "w-7 h-7 object-contain drop-shadow"}
                             />
                           ) : (
                             <span className="text-lg">{newMerchantSymbol}</span>

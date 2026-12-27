@@ -416,7 +416,8 @@ async function generateStripBuffer(
   rewardText?: string,
   heroImageUrl?: string | null,
   merchantName?: string,
-  stampLogoUrl?: string | null
+  stampLogoUrl?: string | null,
+  stampLogoFill?: boolean
 ): Promise<Buffer> {
   const gold = primaryColor || '#D4AF37';
   const rgb = hexToRgbRaw(gold);
@@ -673,13 +674,16 @@ async function generateStripBuffer(
                     width: `${size}px`,
                     height: `${size}px`,
                     borderRadius: '50%',
+                    overflow: 'hidden',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
                     flexShrink: 0,
-                    background: stamped
-                      ? `radial-gradient(circle at 35% 28%, ${gold}, ${gold}, #111111)`
-                      : `rgba(${rgb}, 0.07)`,
+                    background: (stampLogoUrl && stampLogoFill)
+                      ? (stamped ? '#000000' : `rgba(${rgb}, 0.07)`)
+                      : (stamped
+                        ? `radial-gradient(circle at 35% 28%, ${gold}, ${gold}, #111111)`
+                        : `rgba(${rgb}, 0.07)`),
                     border: stamped
                       ? `4px solid ${gold}`
                       : `3px solid rgba(${rgb}, 0.45)`,
@@ -692,13 +696,16 @@ async function generateStripBuffer(
                     <img
                       src={stampLogoUrl}
                       style={{
-                        width: `${Math.round(size * 0.65)}px`,
-                        height: `${Math.round(size * 0.65)}px`,
-                        objectFit: 'contain',
+                        width: stampLogoFill ? `${size}px` : `${Math.round(size * 0.65)}px`,
+                        height: stampLogoFill ? `${size}px` : `${Math.round(size * 0.65)}px`,
+                        borderRadius: stampLogoFill ? '50%' : '0px',
+                        objectFit: stampLogoFill ? 'cover' : 'contain',
                         opacity: stamped ? 1 : 0.22,
-                        filter: stamped
-                          ? `drop-shadow(0 0 10px rgba(${rgb}, 0.85)) drop-shadow(0 0 4px rgba(255, 255, 255, 0.6))`
-                          : 'grayscale(100%)',
+                        filter: stampLogoFill
+                          ? (stamped ? 'none' : 'grayscale(100%)')
+                          : (stamped
+                            ? `drop-shadow(0 0 10px rgba(${rgb}, 0.85)) drop-shadow(0 0 4px rgba(255, 255, 255, 0.6))`
+                            : 'grayscale(100%)'),
                       }}
                     />
                   ) : stamped ? (
@@ -813,6 +820,7 @@ export async function generatePkPass(merchant: MerchantData, customer: CustomerD
   const mainLogo = merchant.logo_url;
   const customStamp = merchant.push_settings?.stamp_logo_url || (merchant as any).stamp_logo_url;
   const stampLogoUrl = useWalletLogo ? (walletIcon || mainLogo) : (customStamp || null);
+  const stampLogoFill = !!merchant.push_settings?.stamp_logo_fill;
 
   const strip3x = await generateStripBuffer(
     currentPoints,
@@ -823,7 +831,8 @@ export async function generatePkPass(merchant: MerchantData, customer: CustomerD
     rewardText,
     heroImageUrl,
     merchant.name,
-    stampLogoUrl
+    stampLogoUrl,
+    stampLogoFill
   );
 
   const [strip1x, strip2x] = await Promise.all([

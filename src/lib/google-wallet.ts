@@ -78,9 +78,10 @@ const DICT = {
 const IMAGE_VERSION = '14';
 
 function getStampRev(merchant: any): string {
-  if (merchant?.push_settings?.use_main_logo_as_stamp) return 'main';
+  const fillFlag = merchant?.push_settings?.stamp_logo_fill ? '_fill' : '';
+  if (merchant?.push_settings?.use_main_logo_as_stamp || merchant?.push_settings?.use_wallet_logo_as_stamp) return `main${fillFlag}`;
   const logo = merchant?.push_settings?.stamp_logo_url || merchant?.stamp_logo_url;
-  return logo ? `${logo.length}` : (merchant?.stamp_symbol || 'default');
+  return logo ? `${logo.length}${fillFlag}` : (merchant?.stamp_symbol || 'default');
 }
 
 // Normalize App URL: remove trailing slash if present

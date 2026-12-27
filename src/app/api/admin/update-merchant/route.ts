@@ -24,6 +24,7 @@ export async function POST(req: Request) {
       useMainLogoAsStamp,
       walletLogoUrl,
       useWalletLogoAsStamp,
+      stampLogoFill,
       language,
       address,
       contactName,
@@ -88,6 +89,7 @@ export async function POST(req: Request) {
       stamp_logo_url: finalStampLogo !== undefined ? finalStampLogo : (currentPush.stamp_logo_url || null),
       use_wallet_logo_as_stamp: isUsingWalletLogoForStamp,
       use_main_logo_as_stamp: isUsingWalletLogoForStamp,
+      stamp_logo_fill: stampLogoFill !== undefined ? !!stampLogoFill : !!currentPush.stamp_logo_fill,
       class_version: newClassVersion,
       class_version_history: classVersionHistory,
     };
